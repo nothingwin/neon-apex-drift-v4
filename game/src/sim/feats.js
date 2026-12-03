@@ -22,6 +22,13 @@ export function liveCheck(race, vault, onUnlock) {
   test('speed-demon', p.maxSpeed >= 700);
   test('nitro-junkie', p.boostUses >= 10);
   test('overtake-artist', p.overtakes >= 10);
+  // New pickups: eight grabs in one race; and a GHOST run that actually
+  // gains places — the phase has to pay, not just look cool.
+  test('pickup-collector', (p.pickupUses || 0) >= 8);
+  test(
+    'ghost-run',
+    p.fx.ghost > 0 && p.ghostStartPos != null && p.position <= p.ghostStartPos - 2,
+  );
   test('perfect-start', race.raceTime <= 10 && race.raceTime > 0 && p.position <= 5 && p.gridPos === 8);
   test('combo-8', p.combo >= 8);
   for (const f of unlocked) {
@@ -42,6 +49,12 @@ export function resultFeats(result) {
   // v4: win after the weather shifted mid-race; beat the season rival.
   test('storm-rider', result.position === 1 && result.shifted === true);
   test('rival-down', result.champ === true && result.beatRival === true);
+  // New circuits: a win in their home weather is its own feat.
+  test('marina-master', result.position === 1 && result.circuitId === 'marina-lights');
+  test('summit-king', result.position === 1 && result.circuitId === 'summit-switchback');
+  // Time trial: gold is one lap under par; perfect is all three under par.
+  test('tt-gold', result.ttMode === true && result.bestLap != null && result.par != null && result.bestLap < result.par);
+  test('tt-perfect', result.ttMode === true && result.ttLapsUnderPar >= 3);
   return out;
 }
 

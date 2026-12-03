@@ -30,7 +30,7 @@ export function drawHowto(ctx, G) {
   const y0 = 84;
 
   // Left column: controls + rules.
-  drawPanel(ctx, x1, y0, colW, 250, 'CONTROLS & RULES', '#22e6ff');
+  drawPanel(ctx, x1, y0, colW, 280, 'CONTROLS & RULES', '#22e6ff');
   const lines = [
     ['↑ / W', 'Throttle'],
     ['↓ / S', 'Brake / reverse'],
@@ -44,20 +44,22 @@ export function drawHowto(ctx, G) {
     ['PICKUPS', 'Sit on the racing line — grab them, rivals do too'],
     ['CHECKPOINTS', 'A lap only counts after all 3 checkpoints'],
     ['SLIPSTREAM', 'Tuck behind a rival to gain top speed'],
+    ['TIME TRIAL', 'Solo 3 laps vs your ghost — gold under par'],
+    ['RECORDS', 'Best laps, TT gold and history on RECORDS'],
   ];
   ctx.font = '14px monospace';
   lines.forEach(([k, v], i) => {
-    const y = y0 + 58 + i * 17;
+    const y = y0 + 56 + i * 16;
     ctx.fillStyle = '#ffd319';
     ctx.fillText(k, x1 + 16, y);
     ctx.fillStyle = '#c8d4e8';
     ctx.fillText(v, x1 + 150, y);
   });
 
-  // Right column: pickups.
-  drawPanel(ctx, x2, y0, colW, 250, 'PICKUPS — 10 ON THE LINE', '#ff2a6d');
+  // Right column: pickups — fourteen now, so the rows are tighter.
+  drawPanel(ctx, x2, y0, colW, 280, 'PICKUPS — 14 ON THE LINE', '#ff2a6d');
   PICKUPS.forEach((p, i) => {
-    const y = y0 + 58 + i * 17;
+    const y = y0 + 56 + i * 15;
     ctx.fillStyle = pickupColor(p.id);
     ctx.font = 'bold 14px monospace';
     ctx.fillText(p.glyph, x2 + 16, y);
@@ -69,12 +71,12 @@ export function drawHowto(ctx, G) {
   });
 
   // Championship format strip.
-  drawPanel(ctx, x1, y0 + 266, viewW - 80, 120, 'CHAMPIONSHIP FORMAT', '#ffd319');
+  drawPanel(ctx, x1, y0 + 296, viewW - 80, 96, 'CHAMPIONSHIP FORMAT', '#ffd319');
   ctx.font = '14px monospace';
   ctx.fillStyle = '#c8d4e8';
-  ctx.fillText('Pick 3 circuits in order. Points per round: 25-18-15-12-10-8-6-4. Between rounds, spend the', x1 + 16, y0 + 306);
-  ctx.fillText('drift points you earned in the GARAGE on ENGINE, TIRES, BOOST TANK, AERO, DRIFT KIT and NITRO FLOW.', x1 + 16, y0 + 328);
-  ctx.fillText('Most points after 3 rounds takes the trophy. Win all 3 rounds for the TRIPLE CROWN feat.', x1 + 16, y0 + 350);
+  ctx.fillText('Pick 3 circuits in order. Points per round: 25-18-15-12-10-8-6-4. Between rounds, spend the', x1 + 16, y0 + 332);
+  ctx.fillText('drift points you earned in the GARAGE on ENGINE, TIRES, BOOST TANK, AERO, DRIFT KIT, NITRO FLOW, CARBON BRAKES', x1 + 16, y0 + 350);
+  ctx.fillText('and ACTIVE SUSPENSION. Most points after 3 rounds takes the trophy. Win all 3 for the TRIPLE CROWN feat.', x1 + 16, y0 + 368);
 
   const backBtn = { x: viewW / 2 - 110, y: viewH - 62, w: 220, h: 44 };
   if (drawButton(ctx, input, backBtn, 'BACK', { accent: '#22e6ff' }) === 'clicked') {

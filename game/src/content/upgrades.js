@@ -1,5 +1,5 @@
 // NEON APEX DRIFT v4 — content/upgrades.js
-// The garage: six upgrade lines, three levels each, bought between
+// The garage: eight upgrade lines, three levels each, bought between
 // championship rounds with drift points earned by drifting and winning.
 // Levels stack with the pickup effects; the physics module reads them.
 
@@ -34,6 +34,16 @@ export const UPGRADES = [
     desc: '+10% boost power per level. Harder kick when you spend it.',
     costs: [250, 500, 1000],
   },
+  {
+    id: 'brakes', stat: 'brakes', name: 'CARBON BRAKES',
+    desc: '+6% braking grip per level. Later into every hairpin, earlier back on the power.',
+    costs: [200, 450, 900],
+  },
+  {
+    id: 'suspension', stat: 'suspension', name: 'ACTIVE SUSPENSION',
+    desc: '+5% off-track grip per level. Grass, sand and runoff stop eating your speed.',
+    costs: [250, 500, 1000],
+  },
 ];
 
 export const MAX_LEVEL = 3;
@@ -61,5 +71,7 @@ export function upgradeBonus(upgrades, stat) {
   if (stat === 'tank') return lvl * 15;
   if (stat === 'drift') return lvl * 0.25;
   if (stat === 'nitro') return lvl * 0.1;
+  if (stat === 'brakes') return lvl * 0.06;
+  if (stat === 'suspension') return lvl * 0.05;
   return lvl * 0.04;
 }

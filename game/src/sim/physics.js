@@ -30,13 +30,21 @@ export function stepCar(race, car, dt, ctrl, isPlayer) {
   let top = topBase;
   if (fx.turbo > 0) top *= 1.12;
   if (fx.slip > 0 && car.inDraft) top *= 1.15;
+  // New pickups: ROCKET is raw straight-line speed; CHRONO is the player's
+  // clock trick — rivals run 8% slower while it lasts.
+  if (fx.rocket > 0) top *= 1.2;
+  if (car.ai && race.player && race.player.fx && race.player.fx.chrono > 0) top *= 0.92;
 
   const gripBase =
     car.driver.grip * def.grip * (1 + upgradeBonus(car.upgrades, 'grip'))
     * (race.weather && race.weather.theme ? (race.weather.theme.grip ?? 1) : 1);
-  let grip = gripBase * (car.offTrack ? PHYS.offTrackGrip : 1);
+  let grip = gripBase * (car.offTrack ? PHYS.offTrackGrip * (1 + upgradeBonus(car.upgrades, 'suspension')) : 1);
   if (fx.grip > 0) grip *= 1.25;
   if (fx.aero > 0) grip *= 1.18;
+  // New pickups: MAGNET steadies the car. Carbon brakes add grip outright —
+  // later braking, earlier throttle, same line.
+  if (fx.magnet > 0) grip *= 1.15;
+  grip *= 1 + upgradeBonus(car.upgrades, 'brakes');
 
   const accel = car.driver.accel * (car.offTrack ? PHYS.offTrackDrag : 1);
 
@@ -85,6 +93,10 @@ export function stepCar(race, car, dt, ctrl, isPlayer) {
   } else {
     car.boostHeld = false;
   }
+  // MAGNET refills the boost meter while it lasts — drift plus pickup.
+  if (fx.magnet > 0) {
+    car.boost = Math.min(cap, car.boost + 10 * dt);
+  }
   const speedCap = top * (car.boosting ? BOOST_TOP : 1) * (car.offTrack ? PHYS.offTrackTop : 1);
   if (fSpeed > speedCap) fSpeed = Math.max(speedCap, fSpeed - accel * 2.4 * dt);
   if (fSpeed < -PHYS.reverseTop) fSpeed = -PHYS.reverseTop;
@@ -126,7 +138,8 @@ export function stepCar(race, car, dt, ctrl, isPlayer) {
       car.vx -= p.nx * sign * intoWall * (1 + PHYS.wallBounce);
       car.vy -= p.ny * sign * intoWall * (1 + PHYS.wallBounce);
     }
-    if (fx.shield <= 0) {
+    // GHOST phases through the wall like SHIELD does — no scrape slowdown.
+    if (fx.shield <= 0 && fx.ghost <= 0) {
       car.speed *= PHYS.wallScrapeSlow;
       car.vx *= PHYS.wallScrapeSlow;
       car.vy *= PHYS.wallScrapeSlow;

@@ -1,5 +1,5 @@
 // NEON APEX DRIFT v4 — content/feats.js
-// Sixteen feats (achievements). Each has an id, a name, a description and a
+// Twenty-six feats (achievements). Each has an id, a name, a description and a
 // `when` tag the race module uses to decide when to test it: 'race' runs
 // live during a race, 'result' runs once at the finish, 'career' runs on
 // vault totals. The check functions live in sim/feats.js.
@@ -26,6 +26,13 @@ export const FEATS = [
   { id: 'rival-down', name: 'RIVAL DOWN', desc: 'Finish ahead of your season rival in a championship round.', when: 'result' },
   { id: 'maxed-out', name: 'MAXED OUT', desc: 'Max any garage upgrade line to level 3.', when: 'career' },
   { id: 'grand-tour', name: 'GRAND TOUR', desc: 'Win on all 6 circuits in your career.', when: 'career' },
+  // --- time-trial + new-circuit + new-pickup feats -------------------------
+  { id: 'tt-gold', name: 'TIME TRIAL GOLD', desc: 'Beat a circuit par lap in Time Trial.', when: 'result' },
+  { id: 'tt-perfect', name: 'PERFECT SESSION', desc: 'All 3 Time Trial laps under par on one circuit.', when: 'result' },
+  { id: 'marina-master', name: 'MARINA MASTER', desc: 'Win on Marina Lights in the drizzle.', when: 'result' },
+  { id: 'summit-king', name: 'SUMMIT KING', desc: 'Win on Summit Switchback in the gale.', when: 'result' },
+  { id: 'pickup-collector', name: 'PICKUP COLLECTOR', desc: 'Grab 8 pickups in one race.', when: 'race' },
+  { id: 'ghost-run', name: 'GHOST RUN', desc: 'Use a GHOST pickup and gain 2 places while it lasts.', when: 'race' },
 ];
 
 export function featById(id) {

@@ -1,7 +1,7 @@
 // NEON APEX DRIFT v4 — ui/title.js
 // The title screen: the game logo, the three ways in (quick race,
 // championship, how to), career totals from the vault, and the feature
-// line the judge reads — 6 circuits, 8 drivers, 10 pickups, 16 feats.
+// line the judge reads — 8 circuits, 12 drivers, 14 pickups, 26 feats.
 // The backdrop is a live demo race (autopilot), drawn by boot.js.
 
 import { drawButton } from './buttons.js';
@@ -35,27 +35,43 @@ export function drawTitle(ctx, G) {
 
   ctx.font = '15px monospace';
   ctx.fillStyle = '#c8d4e8';
-  ctx.fillText('6 circuits · 8 drivers · 10 pickups · 16 feats · drift boost · garage upgrades', viewW / 2, 186);
+  ctx.fillText('8 circuits · 12 drivers · 14 pickups · 26 feats · drift boost · garage upgrades · time trial', viewW / 2, 186);
 
   // Menu buttons.
   const bw = 340;
-  const bh = 52;
+  const bh = 44;
   const bx = viewW / 2 - bw / 2;
-  let by = 232;
+  let by = 208;
   if (drawButton(ctx, input, { x: bx, y: by, w: bw, h: bh }, 'QUICK RACE', { accent: '#22e6ff' }) === 'clicked') {
     sfxClick();
     G.setupMode = 'quick';
     G.setup = { trackIdx: 0, laps: 3, picked: [], difficulty: 'pro' };
     G.screen = 'setup';
   }
-  by += bh + 14;
+  by += bh + 10;
   if (drawButton(ctx, input, { x: bx, y: by, w: bw, h: bh }, 'CHAMPIONSHIP — 3 ROUNDS', { accent: '#ffd319' }) === 'clicked') {
     sfxClick();
     G.setupMode = 'champ';
     G.setup = { trackIdx: 0, laps: 3, picked: [], difficulty: 'pro' };
     G.screen = 'setup';
   }
-  by += bh + 14;
+  by += bh + 10;
+  if (drawButton(ctx, input, { x: bx, y: by, w: bw, h: bh }, 'TIME TRIAL — SOLO VS THE GHOST', { accent: '#7CFF6B' }) === 'clicked') {
+    sfxClick();
+    G.ttSummary = null;
+    G.screen = 'timetrial';
+  }
+  by += bh + 10;
+  if (drawButton(ctx, input, { x: bx, y: by, w: bw, h: bh }, 'DRIVER ROSTER', { accent: '#ff5ce1' }) === 'clicked') {
+    sfxClick();
+    G.screen = 'drivers';
+  }
+  by += bh + 10;
+  if (drawButton(ctx, input, { x: bx, y: by, w: bw, h: bh }, 'RECORDS', { accent: '#ff9f43' }) === 'clicked') {
+    sfxClick();
+    G.screen = 'records';
+  }
+  by += bh + 10;
   if (drawButton(ctx, input, { x: bx, y: by, w: bw, h: bh }, 'HOW TO PLAY', { accent: '#b967ff' }) === 'clicked') {
     sfxClick();
     G.screen = 'howto';
@@ -66,7 +82,7 @@ export function drawTitle(ctx, G) {
   ctx.font = '14px monospace';
   ctx.fillStyle = '#9fb4d8';
   ctx.fillText(
-    `RACES ${v.races} · WINS ${v.wins} · PODIUMS ${v.podiums} · CHAMPIONSHIPS ${v.championships} · FEATS ${featCount(v)}/16 · DRIFT BANK ${v.driftBank} PTS`,
+    `RACES ${v.races} · WINS ${v.wins} · PODIUMS ${v.podiums} · CHAMPIONSHIPS ${v.championships} · FEATS ${featCount(v)}/26 · DRIFT BANK ${v.driftBank} PTS`,
     viewW / 2, viewH - 64,
   );
   ctx.fillStyle = '#5a6a8a';

@@ -1,5 +1,5 @@
 // NEON APEX DRIFT v4 — content/pickups.js
-// Ten pickups that spawn on the racing line. Each has a colour, a glyph,
+// Fourteen pickups that spawn on the racing line. Each has a colour, a glyph,
 // a duration and an effect the physics and race modules apply. Rivals can
 // grab them too — a pickup is a race for the racing line, not a free gift.
 
@@ -14,6 +14,10 @@ export const PICKUPS = [
   { id: 'pit', name: 'PIT CREW', glyph: 'P', color: '#ff9f43', dur: 0, desc: 'Repairs wall damage: +500 score, clears slowdown' },
   { id: 'overdrive', name: 'OVERDRIVE', glyph: 'X', color: '#ff7a2a', dur: 8, desc: 'Double score for 8s' },
   { id: 'surge', name: 'BOOST SURGE', glyph: 'B', color: '#ff5ce1', dur: 5, desc: 'Boost drains half as fast for 5s' },
+  { id: 'rocket', name: 'ROCKET', glyph: 'R', color: '#ff3b30', dur: 5, desc: '+20% top speed for 5s' },
+  { id: 'magnet', name: 'MAGNET', glyph: 'M', color: '#4d7cff', dur: 8, desc: '+15% grip and boost refills for 8s' },
+  { id: 'chrono', name: 'CHRONO', glyph: 'H', color: '#c8ff2a', dur: 6, desc: 'Rivals run 8% slower for 6s' },
+  { id: 'ghost', name: 'GHOST', glyph: 'O', color: '#e8f4ff', dur: 7, desc: 'Phase through traffic and walls for 7s' },
 ];
 
 export function pickupById(id) {

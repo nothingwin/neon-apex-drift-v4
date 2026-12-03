@@ -1,5 +1,5 @@
 // NEON APEX DRIFT v4 — content/drivers.js
-// Eight original drivers. Each has a livery (body colour, accent, spoiler
+// Twelve original drivers. Each has a livery (body colour, accent, spoiler
 // and stripe style — the renderer tells them apart by silhouette, not just
 // colour), base stats and an AI personality that changes how they race:
 // blockers defend, divers brake late, rookies wobble, veterans stay metronomic.
@@ -93,6 +93,50 @@ export const DRIVERS = [
     desc: 'Drift-first driver. Slides the car through corners the rest of the field brakes for.',
     ai: true,
   },
+  {
+    id: 'sable',
+    name: 'SABLE OKAFOR',
+    short: 'SABLE',
+    team: 'Marina Lights GP',
+    color: '#ff5ce1', accent: '#1a0a24', spoiler: 'wing', stripe: 'twin',
+    top: 522, accel: 296, grip: 1.01,
+    style: 'steady',
+    desc: 'Harbour-born, rain-raised. Fastest when the track is wet and everyone else is lifting.',
+    ai: true,
+  },
+  {
+    id: 'iko',
+    name: 'IKO TANAKA',
+    short: 'IKO',
+    team: 'Summit Works',
+    color: '#4d7cff', accent: '#d8e4ff', spoiler: 'ducktail', stripe: 'slash',
+    top: 511, accel: 314, grip: 1.02,
+    style: 'blocker',
+    desc: 'Mountain-test driver. Parks the car on the apex and dares you to go around the outside.',
+    ai: true,
+  },
+  {
+    id: 'vera',
+    name: 'VERA LINDQVIST',
+    short: 'VERA',
+    team: 'Aurora North',
+    color: '#e8f4ff', accent: '#123a4a', spoiler: 'wing', stripe: 'center',
+    top: 526, accel: 294, grip: 0.99,
+    style: 'diver',
+    desc: 'Ice-rally convert with zero fear of the brakes. Out-brakes the whole field into every hairpin.',
+    ai: true,
+  },
+  {
+    id: 'ash',
+    name: 'ASH RIVERA',
+    short: 'ASH',
+    team: 'Switchback Crew',
+    color: '#c8ff2a', accent: '#1e2a00', spoiler: 'none', stripe: 'slash',
+    top: 517, accel: 308, grip: 0.98,
+    style: 'rookie',
+    desc: 'Youngest on the grid, quickest over one lap, still learning that races are longer than one lap.',
+    ai: true,
+  },
 ];
 
 export function driverById(id) {
@@ -109,5 +153,34 @@ export function gridOrder(rng) {
     rivals[i] = rivals[j];
     rivals[j] = t;
   }
-  return [...rivals, DRIVERS[0]];
+  // The grid holds 8 cars: 7 rivals rotate in from the 11-driver roster,
+  // so every race has a different field and the new drivers get seat time.
+  return [...rivals.slice(0, 7), DRIVERS[0]];
+}
+
+// The full 12-driver roster, for the driver-select screen: name, team,
+// livery colours and the three stats that decide a race.
+export function rosterSummary() {
+  return DRIVERS.map((d) => ({
+    id: d.id,
+    name: d.name,
+    short: d.short,
+    team: d.team,
+    color: d.color,
+    accent: d.accent,
+    top: d.top,
+    accel: d.accel,
+    grip: d.grip,
+    style: d.style,
+    desc: d.desc,
+    ai: d.ai,
+  }));
+}
+
+// Rivalry pick: the strongest AI on a given stat, for the records screen's
+// "driver to beat" line. Pure data, no race state involved.
+export function statLeaders() {
+  const ai = DRIVERS.filter((d) => d.ai);
+  const by = (key) => [...ai].sort((a, b) => b[key] - a[key])[0];
+  return { top: by('top'), accel: by('accel'), grip: by('grip') };
 }

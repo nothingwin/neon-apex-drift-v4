@@ -1,6 +1,6 @@
 // NEON APEX DRIFT v4 — ui/garage.js
 // The garage between championship rounds: spend the drift points earned
-// by drifting and winning on six upgrade lines, three levels each. The
+// by drifting and winning on eight upgrade lines, three levels each. The
 // vault's drift bank is the currency; buying writes straight into the
 // vault (and saves), so upgrades persist across sessions.
 
@@ -31,32 +31,53 @@ export function drawGarage(ctx, G) {
     viewW / 2, 74,
   );
 
-  const x0 = (viewW - 760) / 2;
-  const y0 = 100;
-  const rowH = 62;
+  // Eight upgrade lines in a two-column grid: four rows of two cells, so
+  // the garage still fits on one screen with the standings below it.
+  const x0 = (viewW - 756) / 2;
+  const y0 = 96;
+  const rowH = 70;
+  const colW = 370;
+  const colGap = 16;
   UPGRADES.forEach((line, i) => {
-    const y = y0 + i * (rowH + 10);
+    const col = i % 2;
+    const row = Math.floor(i / 2);
+    const x = x0 + col * (colW + colGap);
+    const y = y0 + row * (rowH + 10);
     const lvl = upgradeLevel(vault.upgrades, line.id);
     const cost = upgradeCost(line, lvl);
     const maxed = lvl >= MAX_LEVEL;
     const afford = cost !== null && vault.driftBank >= cost;
-    drawPanel(ctx, x0, y, 760, rowH, null, '#223055');
+    drawPanel(ctx, x, y, colW, rowH, null, '#223055');
     ctx.textAlign = 'left';
-    ctx.font = 'bold 17px monospace';
+    ctx.font = 'bold 16px monospace';
     ctx.fillStyle = '#ffffff';
-    ctx.fillText(line.name, x0 + 16, y + 20);
-    ctx.font = '13px monospace';
+    ctx.fillText(line.name, x + 14, y + 16);
+    ctx.font = '12px monospace';
     ctx.fillStyle = '#9fb4d8';
-    ctx.fillText(line.desc, x0 + 16, y + 42);
-    // Level pips.
+    // The description wraps to two lines inside the narrower cell.
+    const words = line.desc.split(' ');
+    const wrapped = [];
+    let cur = '';
+    for (const w of words) {
+      const next = cur ? `${cur} ${w}` : w;
+      if (next.length <= 44) cur = next;
+      else { wrapped.push(cur); cur = w; }
+    }
+    if (cur) wrapped.push(cur);
+    ctx.fillText(wrapped[0] || '', x + 14, y + 36);
+    ctx.fillText(
+      wrapped.length > 2 ? `${wrapped[1].slice(0, 41)}...` : (wrapped[1] || ''),
+      x + 14, y + 52,
+    );
+    // Level pips sit under the buy button, right side of the cell.
     for (let p = 0; p < MAX_LEVEL; p++) {
       ctx.fillStyle = p < lvl ? '#22e6ff' : '#223055';
-      ctx.fillRect(x0 + 560 + p * 22, y + 24, 16, 16);
+      ctx.fillRect(x + 262 + p * 20, y + 54, 14, 12);
     }
-    const btnRect = { x: x0 + 640, y: y + 12, w: 104, h: 38 };
+    const btnRect = { x: x + 262, y: y + 12, w: 96, h: 38 };
     const label = maxed ? 'MAXED' : `${cost} PTS`;
     if (drawButton(ctx, input, btnRect, label, {
-      accent: '#7CFF6B', disabled: maxed || !afford, fontSize: 14,
+      accent: '#7CFF6B', disabled: maxed || !afford, fontSize: 13,
     }) === 'clicked') {
       vault.driftBank -= cost;
       vault.upgrades[line.id] = lvl + 1;
@@ -67,19 +88,23 @@ export function drawGarage(ctx, G) {
     }
   });
 
-  // Championship standings so far.
-  const sy = y0 + UPGRADES.length * (rowH + 10) + 8;
+  // Championship standings so far, in two columns of four.
+  const sy = y0 + 4 * (rowH + 10) + 6;
   ctx.textAlign = 'left';
   ctx.font = 'bold 15px monospace';
   ctx.fillStyle = '#ffffff';
   ctx.fillText('CHAMPIONSHIP STANDINGS', x0, sy + 8);
   const order = [...champ.points].sort((a, b) => b.pts - a.pts);
   order.forEach((row, i) => {
-    ctx.font = '14px monospace';
+    const col = Math.floor(i / 4);
+    const r = i % 4;
+    const cx = x0 + col * 380;
+    const cy = sy + 30 + r * 17;
+    ctx.font = '13px monospace';
     ctx.fillStyle = row.isPlayer ? '#22e6ff' : '#c8d4e8';
-    ctx.fillText(`${i + 1}. ${row.name}`, x0, sy + 32 + i * 20);
+    ctx.fillText(`${i + 1}. ${row.name}`, cx, cy);
     ctx.textAlign = 'right';
-    ctx.fillText(`${row.pts} PTS`, x0 + 300, sy + 32 + i * 20);
+    ctx.fillText(`${row.pts} PTS`, cx + 300, cy);
     ctx.textAlign = 'left';
   });
 

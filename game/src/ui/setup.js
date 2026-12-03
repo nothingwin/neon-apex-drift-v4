@@ -36,15 +36,16 @@ export function drawSetup(ctx, G) {
     viewW / 2, 72,
   );
 
-  // Circuit cards.
-  const cw = 300;
-  const ch = 150;
-  const gap = 20;
-  const x0 = (viewW - (cw * 3 + gap * 2)) / 2;
+  // Circuit cards: eight circuits in a 4x2 grid (the two new circuits
+  // joined the roster, so the old 3x2 grid would run off the screen).
+  const cw = 220;
+  const ch = 132;
+  const gap = 16;
+  const x0 = (viewW - (cw * 4 + gap * 3)) / 2;
   const y0 = 96;
   CIRCUITS.forEach((c, i) => {
-    const col = i % 3;
-    const row = Math.floor(i / 3);
+    const col = i % 4;
+    const row = Math.floor(i / 4);
     const x = x0 + col * (cw + gap);
     const y = y0 + row * (ch + gap);
     const pickedIdx = setup.picked.indexOf(i);
@@ -62,18 +63,18 @@ export function drawSetup(ctx, G) {
     ctx.fillStyle = g;
     ctx.fillRect(x + 1, y + 1, cw - 2, 43);
     ctx.textAlign = 'left';
-    ctx.font = 'bold 18px monospace';
+    ctx.font = 'bold 16px monospace';
     ctx.fillStyle = '#ffffff';
-    ctx.fillText(c.name, x + 14, y + 62);
-    ctx.font = '13px monospace';
+    ctx.fillText(c.name, x + 14, y + 60);
+    ctx.font = '12px monospace';
     ctx.fillStyle = '#c8d4e8';
-    ctx.fillText(c.tagline, x + 14, y + 84);
+    ctx.fillText(c.tagline.slice(0, 26), x + 14, y + 80);
     const w = weatherById(c.weather);
     ctx.fillStyle = c.sky.glow;
-    ctx.fillText(`${w.icon} ${w.label} · GRIP ${Math.round(c.grip * 100)}%`, x + 14, y + 106);
+    ctx.fillText(`${w.icon} ${w.label} · GRIP ${Math.round(c.grip * 100)}%`, x + 14, y + 100);
     const best = G.vault.bestLap[c.id];
     ctx.fillStyle = '#9fb4d8';
-    ctx.fillText(best ? `BEST LAP ${formatTime(best)}` : 'BEST LAP —', x + 14, y + 128);
+    ctx.fillText(best ? `BEST LAP ${formatTime(best)}` : 'BEST LAP —', x + 14, y + 118);
     if (isChamp && pickedIdx >= 0) {
       ctx.fillStyle = '#ffd319';
       ctx.font = 'bold 22px monospace';

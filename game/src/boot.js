@@ -8,13 +8,14 @@
 
 import { VIEW_W, VIEW_H, POINTS_TABLE } from './config.js';
 import { createInput } from './input.js';
-import { loadVault, saveVault, recordRace } from './storage.js';
+import { loadVault, saveVault, recordRace, recordTimeTrial } from './storage.js';
 import { createCamera, cameraFocus, cameraSnap, cameraKick } from './camera.js';
 import { createFx, updateFx, addCallout, addToast, addFlash, burstConfetti, spawnParticles } from './fx.js';
 import { createRace, updateRace, startCountdown } from './sim/race.js';
 import { createAutopilot } from './sim/rivals.js';
 import { respawnCar } from './sim/physics.js';
 import { updateWeather } from './sim/weather.js';
+import { createTimeTrial, updateTimeTrial, ttSummary, ttHudLine, recordSectorBests } from './sim/timetrial.js';
 import { resultFeats, careerFeats } from './sim/feats.js';
 import { makeRng } from './rng.js';
 import { CIRCUITS } from './content/circuits.js';
@@ -25,11 +26,15 @@ import { createMusic, startMusic, setMusicMode, setMusicTrack } from './audio/mu
 import {
   sfxCount, sfxGo, sfxOvertake, sfxWhoosh, sfxPhotoFinish, sfxFeatFanfare,
   sfxWeatherShift, sfxPickup, sfxLap, sfxCollision, sfxWall,
-  sfxWin, sfxFeat,
+  sfxWin, sfxFeat, sfxTtBeep, sfxTtSector, sfxNewPickup, sfxGhostPhase,
 } from './audio/sfx.js';
 import { drawRaceScene } from './screens.js';
+import { drawTtHud } from './render/tthud.js';
 import { drawTitle } from './ui/title.js';
 import { drawSetup } from './ui/setup.js';
+import { drawTimeTrial } from './ui/timetrial.js';
+import { drawDrivers } from './ui/drivers.js';
+import { drawRecords } from './ui/records.js';
 import { drawGarage } from './ui/garage.js';
 import { drawPause } from './ui/pause.js';
 import { drawResults } from './ui/results.js';
@@ -66,6 +71,12 @@ const G = {
   newFeats: [],
   featBanner: null,
   staged: 0,
+  // Time trial session state: the picked circuit, the live session and
+  // the recap the screen shows after the run.
+  ttTrackIdx: 0,
+  tt: null,
+  ttSummary: null,
+  ttVerdictsSeen: 0,
 };
 
 G.muted = !!G.vault.muted;
@@ -128,6 +139,20 @@ G.startRace = function startRace() {
   }
 };
 
+// Time trial: a solo 3-lap run on the picked circuit, ghost included.
+// Reuses beginRace (countdown, camera, music) — the race it starts is a
+// one-car grid with ttMode on, so finishRace takes the TT branch.
+G.startTimeTrial = function startTimeTrial() {
+  const seed = (Math.random() * 1e9) | 0;
+  const track = CIRCUITS[G.ttTrackIdx ?? 0];
+  G.champ = null;
+  G.ttSummary = null;
+  G.ttVerdictsSeen = 0;
+  G.tt = createTimeTrial(track, seed, G.vault.upgrades, G.vault);
+  G.race = G.tt.race;
+  beginRace();
+};
+
 G.startChampRound = function startChampRound(seed) {
   const s = seed ?? ((Math.random() * 1e9) | 0);
   const track = G.champ.rounds[G.champ.roundIdx];
@@ -139,6 +164,11 @@ G.startChampRound = function startChampRound(seed) {
 
 G.restartRace = function restartRace() {
   const c = G.champ;
+  if (G.race && G.race.ttMode) {
+    // A time-trial restart re-runs the same circuit solo, ghost included.
+    G.startTimeTrial();
+    return;
+  }
   if (c && c.lastDelta) {
     // Replay the round that just ended: roll its points back first.
     for (const d of c.lastDelta) {
@@ -199,7 +229,8 @@ function drainRaceEvents(race) {
   for (const ev of race.events) {
     switch (ev.type) {
       case 'count':
-        sfxCount(ev.n);
+        if (race.ttMode) sfxTtBeep(ev.n);
+        else sfxCount(ev.n);
         break;
       case 'go':
         sfxGo();
@@ -229,7 +260,13 @@ function drainRaceEvents(race) {
         break;
       case 'pickup':
         if (ev.car === race.player) {
-          sfxPickup();
+          // The four new pickups get their own sting; GHOST gets a shimmer.
+          if (ev.def.id === 'rocket' || ev.def.id === 'magnet' || ev.def.id === 'chrono' || ev.def.id === 'ghost') {
+            sfxNewPickup();
+            if (ev.def.id === 'ghost') sfxGhostPhase();
+          } else {
+            sfxPickup();
+          }
           addToast(G.fx, `${ev.def.name} — ${ev.def.desc}`);
         }
         break;
@@ -268,6 +305,47 @@ function formatLapTime(car) {
 }
 
 function finishRace(result) {
+  // Time trial finishes here, not in the championship flow: a solo run
+  // must not count as a race win, a podium or championship points. It
+  // records the TT bests, unlocks the TT feats, logs the session in the
+  // history and hands the recap to the time-trial screen.
+  if (result.ttMode) {
+    const improved = recordTimeTrial(G.vault, result);
+    if (G.tt) recordSectorBests(G.vault, G.tt);
+    G.ttSummary = G.tt ? ttSummary(G.tt, result) : null;
+    if (G.ttSummary) {
+      G.ttSummary.improved = improved;
+      // A new best lap is worth a sector chime on the recap screen.
+      if (improved.lap) sfxTtSector(true);
+    }
+    const newly = [];
+    for (const feat of [...resultFeats(result), ...careerFeats(G.vault, null)]) {
+      if (!G.vault.feats[feat.id]) {
+        G.vault.feats[feat.id] = true;
+        newly.push(feat);
+      }
+    }
+    G.vault.history = G.vault.history || [];
+    G.vault.history.unshift({
+      circuitId: result.circuitId,
+      position: 1,
+      bestLap: result.bestLap || null,
+      tt: true,
+      raceTime: result.raceTime || null,
+      when: Date.now(),
+    });
+    if (G.vault.history.length > 20) G.vault.history.length = 20;
+    saveVault(G.vault);
+    G.newFeats = newly;
+    if (newly.length > 0) {
+      G.featBanner = { feat: newly[0], t: 0 };
+      sfxFeatFanfare();
+    }
+    G.lastResult = result;
+    G.screen = 'timetrial';
+    setMusicMode(G.music, 'menu');
+    return;
+  }
   const c = G.champ;
   if (c) {
     c.lastDelta = result.standings.map((row) => ({
@@ -361,13 +439,27 @@ function update(dt) {
       left: G.input.state.left, right: G.input.state.right,
       boost: G.input.state.boost,
     };
-    updateRace(race, dt, ctrl, G.fx, {
+    const hooks = {
       vault: G.vault,
       onUnlock: (feat) => {
         G.featBanner = { feat, t: 0 };
         sfxFeat();
       },
-    });
+    };
+    // Time trial steps through the ghost module (same race sim underneath,
+    // plus live delta and sector bookkeeping); every other mode is the
+    // plain race sim.
+    if (race.ttMode && G.tt) {
+      updateTimeTrial(G.tt, dt, ctrl, G.fx, hooks);
+      // A lap just closed: chime up when it beat the ghost, down when not.
+      if (G.tt.lapVerdicts.length > G.ttVerdictsSeen) {
+        const v = G.tt.lapVerdicts[G.tt.lapVerdicts.length - 1];
+        G.ttVerdictsSeen = G.tt.lapVerdicts.length;
+        if (v.delta != null) sfxTtSector(v.ahead);
+      }
+    } else {
+      updateRace(race, dt, ctrl, G.fx, hooks);
+    }
     drainRaceEvents(race);
     const p = race.player;
     if (p.wallTouch && Math.abs(p.speed) > 120 && G.time - lastWallSfx > 0.3) {
@@ -403,11 +495,22 @@ function render() {
     case 'setup':
       drawSetup(ctx, G);
       break;
+    case 'timetrial':
+      drawTimeTrial(ctx, G);
+      break;
+    case 'drivers':
+      drawDrivers(ctx, G);
+      break;
+    case 'records':
+      drawRecords(ctx, G);
+      break;
     case 'garage':
       drawGarage(ctx, G);
       break;
     case 'race':
       drawRaceScene(ctx, G, { hud: true });
+      // Time trial: the live ghost delta, bar and lap chips.
+      if (G.tt && G.race && G.race.ttMode) drawTtHud(ctx, G.tt, VIEW_W);
       break;
     case 'pause':
       drawRaceScene(ctx, G, { hud: true });

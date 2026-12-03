@@ -36,7 +36,8 @@ function makeCar(driver, upgrades) {
     lap: 1, cp: 0, lapStart: 0, lapTimes: [],
     lastLap: null, bestLap: null,
     finished: false, finishTime: null, cleanLap: true,
-    fx: { turbo: 0, grip: 0, aero: 0, shield: 0, slip: 0, overdrive: 0, surge: 0 },
+    fx: { turbo: 0, grip: 0, aero: 0, shield: 0, slip: 0, overdrive: 0, surge: 0, rocket: 0, magnet: 0, chrono: 0, ghost: 0 },
+    pickupUses: 0, pickupLog: [], ghostStartPos: null,
     inDraft: false, draftTarget: null,
     score: 0, combo: 1, comboTimer: 0,
     overtakes: 0, overtakeTimer: 0, wallTouches: 0, maxSpeed: 0,
@@ -75,6 +76,10 @@ export function createRace(trackDef, drivers, seed, upgrades, opts = {}) {
     // v4: mid-race weather shift, when the circuit defines one.
     shift: trackDef.shift ? { ...trackDef.shift, done: false } : null,
     shifted: false,
+    // Time-trial mode: a solo 3-lap run against the clock. No rivals, no
+    // points — the ghost is the player's own best lap, set in storage.
+    ttMode: !!opts.ttMode,
+    ttGhost: opts.ttGhost || null,
   };
   race.player = race.cars.find((c) => !c.ai) || race.cars[0];
   for (const car of race.cars) car.scoreMult = difficulty.score;
@@ -132,6 +137,15 @@ function buildResult(race, winMargin) {
     difficulty: race.difficulty.id,
     champ: !!race.champ,
     shifted: race.shifted,
+    // Time-trial fields: the timetrial module and its feats read these.
+    ttMode: !!race.ttMode,
+    ttGhost: race.ttGhost,
+    pickupUses: p.pickupUses || 0,
+    pickupLog: [...(p.pickupLog || [])],
+    newPickupUses: (p.pickupLog || []).filter((t) => t === 'rocket' || t === 'magnet' || t === 'chrono' || t === 'ghost').length,
+    ttLapsUnderPar: race.trackDef.par != null
+      ? p.lapTimes.filter((t) => t < race.trackDef.par).length
+      : 0,
     rivalShort: rivalCar ? rivalCar.driver.short : null,
     rivalPosition: rivalCar ? rivalCar.position : null,
     beatRival: rivalCar ? p.position < rivalCar.position : false,

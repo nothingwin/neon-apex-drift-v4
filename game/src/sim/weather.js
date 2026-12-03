@@ -29,6 +29,10 @@ function spawnDrop(state, cam, viewW, viewH, random) {
   else if (kind === 'snow') { d.vx = (random() - 0.5) * 60; d.vy = 50 + random() * 60; d.size = 2 + random() * 3; }
   else if (kind === 'sand') { d.vx = 320 + random() * 160; d.vy = 30 + random() * 60; d.size = 1.5 + random() * 2; }
   else if (kind === 'fog') { d.vx = 12 + random() * 20; d.vy = 4; d.size = 60 + random() * 90; }
+  // New themes: drizzle is fine fast rain with almost no wind; gale is a
+  // sideways blast that carries grit across the ridge.
+  else if (kind === 'drizzle') { d.vx = -20 - random() * 20; d.vy = 420 + random() * 120; d.size = 4 + random() * 4; }
+  else if (kind === 'gale') { d.vx = 380 + random() * 220; d.vy = -30 + random() * 60; d.size = 1.5 + random() * 2.5; }
   return d;
 }
 

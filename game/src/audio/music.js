@@ -46,6 +46,20 @@ const CIRCUIT_TRACKS = {
     bass: [61.7, 0, 61.7, 0, 73.4, 0, 61.7, 0, 61.7, 0, 61.7, 0, 87.3, 0, 82.4, 0],
     lead: [246.9, 293.7, 0, 370, 0, 293.7, 0, 246.9, 0, 293.7, 0, 370, 493.9, 0, 370, 0],
   },
+  // Marina Lights: 124 BPM, F minor — wet neon, a slow swagger with a
+  // pink-neon lead that hangs over the bar line.
+  'marina-lights': {
+    bpm: 124,
+    bass: [43.7, 0, 0, 43.7, 0, 52, 0, 43.7, 0, 0, 58.3, 0, 65.4, 0, 52, 0],
+    lead: [174.6, 0, 0, 207.7, 0, 0, 261.6, 0, 233.1, 0, 0, 207.7, 0, 0, 311.1, 0],
+  },
+  // Summit Switchback: 152 BPM, G minor — the fastest cut on the record,
+  // a climbing bass that never resolves until the hairpin drops it.
+  'summit-switchback': {
+    bpm: 152,
+    bass: [49, 49, 0, 49, 58.3, 0, 49, 0, 49, 49, 0, 58.3, 65.4, 0, 58.3, 49],
+    lead: [392, 0, 466.2, 0, 392, 0, 523.3, 0, 392, 0, 466.2, 0, 587.3, 0, 523.3, 0],
+  },
 };
 
 export function createMusic() {

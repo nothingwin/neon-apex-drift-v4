@@ -44,6 +44,20 @@ export function buildDecor(circuit) {
       else if (roll < 0.65) items.push({ kind: 'ice', x: pose.x, y: pose.y, r: 16 + rng() * 26 });
       else if (roll < 0.85) items.push({ kind: 'billboard', x: pose.x, y: pose.y, rot: pose.angle, text: pick(rng, BILLBOARDS), color: '#8affd8' });
       else items.push({ kind: 'tires', x: pose.x, y: pose.y, n: 3 + Math.floor(rng() * 4) });
+    } else if (theme === 'marina') {
+      // Marina Lights: yachts at anchor behind the barriers — containers
+      // and cranes in hot pink and cyan, the harbour dressed for the night.
+      if (roll < 0.3) items.push({ kind: 'container', x: pose.x, y: pose.y, w: 60 + rng() * 40, h: 26, rot: pose.angle + (rng() - 0.5) * 0.4, color: pick(rng, ['#ff2a6d', '#22e6ff', '#ff5ce1', '#ffd319']) });
+      else if (roll < 0.5) items.push({ kind: 'crane', x: pose.x, y: pose.y, h: 150 + rng() * 80, color: '#ff2a6d' });
+      else if (roll < 0.75) items.push({ kind: 'billboard', x: pose.x, y: pose.y, rot: pose.angle, text: pick(rng, BILLBOARDS), color: '#ff5ce1' });
+      else items.push({ kind: 'rock', x: pose.x, y: pose.y, r: 14 + rng() * 20 });
+    } else if (theme === 'alpine') {
+      // Summit Switchback: pines on the inside of the hairpins, ice on the
+      // exposed ridge, violet billboards marking the climb.
+      if (roll < 0.4) items.push({ kind: 'pine', x: pose.x, y: pose.y, h: 46 + rng() * 36 });
+      else if (roll < 0.6) items.push({ kind: 'rock', x: pose.x, y: pose.y, r: 18 + rng() * 30 });
+      else if (roll < 0.8) items.push({ kind: 'billboard', x: pose.x, y: pose.y, rot: pose.angle, text: pick(rng, BILLBOARDS), color: '#b967ff' });
+      else items.push({ kind: 'ice', x: pose.x, y: pose.y, r: 14 + rng() * 22 });
     } else {
       items.push({ kind: 'lamp', x: pose.x, y: pose.y });
     }

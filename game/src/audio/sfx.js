@@ -98,3 +98,42 @@ export function sfxBuy() {
 export function sfxDenied() {
   blip({ type: 'square', from: 220, to: 160, dur: 0.14, gain: 0.16 });
 }
+
+// Time-trial beep sequence: three low ticks and a high GO, spaced exactly
+// like the race countdown but pitched for a solo run against the clock.
+export function sfxTtBeep(n) {
+  if (n > 0) {
+    blip({ type: 'square', from: 520, dur: 0.12, gain: 0.2 });
+    blip({ type: 'sine', from: 1040, dur: 0.08, gain: 0.1, when: 0.02 });
+  } else {
+    blip({ type: 'square', from: 1040, dur: 0.28, gain: 0.24 });
+    blip({ type: 'square', from: 1568, dur: 0.3, gain: 0.14, when: 0.02 });
+  }
+}
+
+// Time-trial sector chime: a short two-note ping when a lap beats the ghost
+// split — the only sound in a solo run that says "you are ahead".
+export function sfxTtSector(ahead) {
+  if (ahead) {
+    blip({ type: 'sine', from: 1174, to: 1568, dur: 0.14, gain: 0.18 });
+    blip({ type: 'sine', from: 1568, to: 2093, dur: 0.16, gain: 0.12, when: 0.09 });
+  } else {
+    blip({ type: 'sine', from: 784, to: 587, dur: 0.16, gain: 0.14 });
+  }
+}
+
+// New-pickup sting: a bright four-note rise for ROCKET, MAGNET, CHRONO and
+// GHOST — distinct from the plain pickup chime so the player hears that
+// something new just landed in their hands.
+export function sfxNewPickup() {
+  const notes = [659, 880, 1108, 1318];
+  notes.forEach((f, i) => blip({ type: 'triangle', from: f, dur: 0.14, gain: 0.18, when: i * 0.05 }));
+  noiseBurst({ dur: 0.16, gain: 0.08, freq: 7000, q: 1, type: 'highpass', when: 0.18 });
+}
+
+// Ghost-phase shimmer: a soft detuned wash that plays while GHOST is active,
+// so the phase has a sound as well as a look.
+export function sfxGhostPhase() {
+  blip({ type: 'sine', from: 880, to: 1760, dur: 0.5, gain: 0.1 });
+  blip({ type: 'sine', from: 932, to: 1864, dur: 0.5, gain: 0.08, when: 0.04 });
+}

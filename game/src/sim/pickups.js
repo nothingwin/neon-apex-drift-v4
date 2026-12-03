@@ -41,9 +41,27 @@ export function applyPickup(car, type) {
       break;
     case 'overdrive': fx.overdrive = def.dur; break;
     case 'surge': fx.surge = def.dur; break;
+    case 'rocket': fx.rocket = def.dur; break;
+    case 'magnet':
+      fx.magnet = def.dur;
+      break;
+    case 'chrono': fx.chrono = def.dur; break;
+    case 'ghost': fx.ghost = def.dur; break;
     default: break;
   }
+  // The collector feats count every pickup a car grabs, player or rival.
+  car.pickupUses = (car.pickupUses || 0) + 1;
+  car.pickupLog = car.pickupLog || [];
+  car.pickupLog.push(type);
+  if (type === 'ghost') car.ghostStartPos = car.position;
   return def;
+}
+
+// How many of the four new pickups this car has grabbed in this race.
+// The records screen and the collector feats read this, not the raw log.
+export function newPickupUses(car) {
+  if (!car || !car.pickupLog) return 0;
+  return car.pickupLog.filter((t) => t === 'rocket' || t === 'magnet' || t === 'chrono' || t === 'ghost').length;
 }
 
 export function updatePickups(race, dt, onCollect) {

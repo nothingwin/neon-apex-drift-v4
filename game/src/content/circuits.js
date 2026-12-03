@@ -1,5 +1,5 @@
 // NEON APEX DRIFT v4 — content/circuits.js
-// Six original circuits. Each is a closed loop of control points in world
+// Eight original circuits. Each is a closed loop of control points in world
 // space (about 2600x1700 units), a half-width, a grip factor, a weather
 // theme and a sky palette. The spline module turns the points into the
 // drivable track; the renderer and weather modules read the theme.
@@ -118,6 +118,46 @@ export const CIRCUITS = [
     // v4: mid-race weather shift — snow thickens into fog on lap 2.
     shift: { to: 'fog', lap: 2, label: 'SNOW THICKENS — FOG!' },
     desc: 'Aurora overhead, black ice under the tyres. The Pass is the fastest circuit — and the least forgiving.',
+  },
+  {
+    id: 'marina-lights',
+    name: 'MARINA LIGHTS',
+    tagline: 'Harbour night · drizzle · neon reflections',
+    world: { w: 2500, h: 1600 },
+    points: [
+      [380, 820], [720, 380], [1180, 420], [1620, 300], [2050, 420],
+      [2280, 780], [1980, 1080], [2140, 1360], [1560, 1420], [1180, 1180],
+      [760, 1420], [420, 1180], [300, 980],
+    ],
+    halfWidth: 55,
+    grip: 0.93,
+    weather: 'drizzle',
+    sky: { top: '#050816', mid: '#0c1430', horizon: '#1a2c58', glow: '#ff2a6d' },
+    decor: 'marina',
+    par: 13.4,
+    // Marina shift: the drizzle thickens into full rain on lap 2.
+    shift: { to: 'rain', lap: 2, label: 'DRIZZLE TURNS TO RAIN!' },
+    desc: 'Neon on wet asphalt. The marina straight is the longest on the calendar — brake late into the yacht-basin hairpin or swim.',
+  },
+  {
+    id: 'summit-switchback',
+    name: 'SUMMIT SWITCHBACK',
+    tagline: 'Mountain gale · hairpins · cliff drops',
+    world: { w: 2600, h: 1600 },
+    points: [
+      [420, 760], [860, 360], [1400, 420], [1280, 780], [1780, 640],
+      [2140, 360], [2320, 760], [1960, 1060], [2120, 1380], [1500, 1340],
+      [1180, 1080], [680, 1400], [360, 1080],
+    ],
+    halfWidth: 50,
+    grip: 0.9,
+    weather: 'gale',
+    sky: { top: '#0a0a18', mid: '#1a1430', horizon: '#3a2440', glow: '#b967ff' },
+    decor: 'alpine',
+    par: 14.1,
+    // Summit shift: the gale drops on lap 2 and the mountain goes clear.
+    shift: { to: 'clear', lap: 2, label: 'GALE DROPS — CLEAR AIR!' },
+    desc: 'Six hairpins stacked up the mountain. The gale shoves the car sideways on the ridge — hold the line and the summit is yours.',
   },
 ];
 

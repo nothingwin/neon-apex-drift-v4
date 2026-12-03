@@ -33,8 +33,8 @@ export function resolveCollisions(race, fx, onImpact) {
         a.vy -= ny * push;
         b.vx += nx * push;
         b.vy += ny * push;
-        if (a.fx.shield <= 0) { a.vx *= PHYS.collideSlow; a.vy *= PHYS.collideSlow; }
-        if (b.fx.shield <= 0) { b.vx *= PHYS.collideSlow; b.vy *= PHYS.collideSlow; }
+        if (a.fx.shield <= 0 && a.fx.ghost <= 0) { a.vx *= PHYS.collideSlow; a.vy *= PHYS.collideSlow; }
+        if (b.fx.shield <= 0 && b.fx.ghost <= 0) { b.vx *= PHYS.collideSlow; b.vy *= PHYS.collideSlow; }
         if (onImpact) onImpact(a, b, (a.x + b.x) / 2, (a.y + b.y) / 2, -rel);
       }
     }

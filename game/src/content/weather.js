@@ -47,6 +47,20 @@ export const WEATHER = {
     desc: 'Snow over black ice. The fastest circuit is also the coldest.',
     grip: 0.93,
   },
+  drizzle: {
+    label: 'DRIZZLE', icon: '·',
+    fall: 'drizzle', fallCount: 90,
+    fogAlpha: 0.09, tint: '#ff2a6d',
+    desc: 'Fine harbour drizzle over neon-wet asphalt. Grip is decent, spray is constant, reflections lie about the braking points.',
+    grip: 0.96,
+  },
+  gale: {
+    label: 'MOUNTAIN GALE', icon: '»',
+    fall: 'gale', fallCount: 80,
+    fogAlpha: 0.07, tint: '#b967ff',
+    desc: 'A crosswind hammers the ridge. Leaves and grit streak sideways; the car gets shoved mid-corner on the exposed sections.',
+    grip: 0.95,
+  },
 };
 
 export function weatherById(id) {

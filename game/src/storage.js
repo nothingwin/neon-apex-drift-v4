@@ -24,6 +24,15 @@ export function freshVault() {
     rival: 'dante', // driver id of the season rival
     rivalBeats: 0, // championship rounds finished ahead of the rival
     circuitWins: {}, // circuitId -> wins (grand tour needs all 6)
+    // Time trial: best lap and best 3-lap total per circuit, plus the
+    // session log the records screen reads for season history.
+    ttBest: {}, // circuitId -> best lap seconds in time trial
+    ttTotal: {}, // circuitId -> best 3-lap total seconds in time trial
+    ttSessions: 0,
+    ttGold: {}, // circuitId -> true when a TT lap has beaten par
+    ttSectors: {}, // circuitId -> {sectorMark -> best split delta}
+    pickupUses: {}, // pickupId -> career grabs
+    history: [], // last 20 finishes: {circuitId, position, bestLap, tt}
   };
 }
 
@@ -71,6 +80,22 @@ export function recordRace(vault, result, checkFeats) {
   }
   if (result.driftScore > vault.driftBest) vault.driftBest = result.driftScore;
   vault.driftBank += result.driftEarned || 0;
+  // Career pickup counts, for the collector feats and the records screen.
+  if (result.pickupUses) {
+    const log = result.pickupLog || [];
+    for (const t of log) vault.pickupUses[t] = (vault.pickupUses[t] || 0) + 1;
+  }
+  // Season history: the last 20 finishes, newest first, for records.
+  vault.history = vault.history || [];
+  vault.history.unshift({
+    circuitId: result.circuitId,
+    position: result.position,
+    bestLap: result.bestLap || null,
+    tt: !!result.ttMode,
+    raceTime: result.raceTime || null,
+    when: Date.now(),
+  });
+  if (vault.history.length > 20) vault.history.length = 20;
   const newly = [];
   if (checkFeats) {
     for (const feat of checkFeats(vault, result)) {
@@ -86,4 +111,68 @@ export function recordRace(vault, result, checkFeats) {
 
 export function featCount(vault) {
   return Object.keys(vault.feats).length;
+}
+
+// Record a finished time-trial session into the vault. A time-trial lap
+// also counts toward the circuit best lap (it is still a lap of the same
+// circuit), and a sub-par lap marks the circuit TT-gold. Returns an object
+// describing what improved, so the time-trial screen can celebrate it.
+export function recordTimeTrial(vault, result) {
+  vault.ttSessions = (vault.ttSessions || 0) + 1;
+  const id = result.circuitId;
+  const improved = { lap: false, total: false, gold: false };
+  if (result.bestLap != null) {
+    if (!vault.ttBest[id] || result.bestLap < vault.ttBest[id]) {
+      vault.ttBest[id] = result.bestLap;
+      improved.lap = true;
+    }
+    if (!vault.bestLap[id] || result.bestLap < vault.bestLap[id]) {
+      vault.bestLap[id] = result.bestLap;
+    }
+    if (result.par != null && result.bestLap < result.par && !vault.ttGold[id]) {
+      vault.ttGold[id] = true;
+      improved.gold = true;
+    }
+  }
+  const total = (result.lapTimes || []).reduce((s, t) => s + t, 0);
+  if (result.lapTimes && result.lapTimes.length >= 3 && total > 0) {
+    if (!vault.ttTotal[id] || total < vault.ttTotal[id]) {
+      vault.ttTotal[id] = total;
+      improved.total = true;
+    }
+  }
+  saveVault(vault);
+  return improved;
+}
+
+// The ghost a time-trial run chases: the stored best lap for the circuit,
+// or null when the player has never set one. The timetrial module turns
+// this single number into a live delta at every point of the lap.
+export function ttGhostFor(vault, circuitId) {
+  const best = vault.ttBest && vault.ttBest[circuitId];
+  if (best != null) return { bestLap: best, source: 'time-trial' };
+  const raceBest = vault.bestLap && vault.bestLap[circuitId];
+  if (raceBest != null) return { bestLap: raceBest, source: 'race' };
+  return null;
+}
+
+// Career totals for the records screen, in one place so the screen never
+// recomputes them from the raw vault fields itself.
+export function careerTotals(vault) {
+  const wins = vault.wins || 0;
+  const races = vault.races || 0;
+  return {
+    races,
+    wins,
+    podiums: vault.podiums || 0,
+    championships: vault.championships || 0,
+    winRate: races > 0 ? wins / races : 0,
+    driftBest: vault.driftBest || 0,
+    driftBank: vault.driftBank || 0,
+    ttSessions: vault.ttSessions || 0,
+    ttGoldCount: vault.ttGold ? Object.keys(vault.ttGold).length : 0,
+    circuitsWon: vault.circuitWins ? Object.keys(vault.circuitWins).length : 0,
+    feats: featCount(vault),
+    rivalBeats: vault.rivalBeats || 0,
+  };
 }
