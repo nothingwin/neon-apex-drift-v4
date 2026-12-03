@@ -1,4 +1,4 @@
-// NEON APEX DRIFT v3 — content/circuits.js
+// NEON APEX DRIFT v4 — content/circuits.js
 // Six original circuits. Each is a closed loop of control points in world
 // space (about 2600x1700 units), a half-width, a grip factor, a weather
 // theme and a sky palette. The spline module turns the points into the
@@ -57,6 +57,8 @@ export const CIRCUITS = [
     sky: { top: '#160608', mid: '#2a0e12', horizon: '#57200f', glow: '#ff7a2a' },
     decor: 'volcano',
     par: 13.2,
+    // v4: mid-race weather shift — the ash storm breaks into rain on lap 2.
+    shift: { to: 'rain', lap: 2, label: 'ASH STORM BREAKS — RAIN!' },
     desc: 'A blast down the lava straight, then the Ridge hairpin — brake at the ember gate or meet the wall.',
   },
   {
@@ -93,6 +95,8 @@ export const CIRCUITS = [
     sky: { top: '#1a0d16', mid: '#3a1626', horizon: '#8a3a1e', glow: '#ffb347' },
     decor: 'dunes',
     par: 12.5,
+    // v4: mid-race weather shift — the sand blows clear on lap 2.
+    shift: { to: 'clear', lap: 2, label: 'SAND CLEARS — SUNSET!' },
     desc: 'Sand on the line, sun in your eyes. The dunes reward long, lazy drifts — and punish greed.',
   },
   {
@@ -111,6 +115,8 @@ export const CIRCUITS = [
     sky: { top: '#04081a', mid: '#0a1230', horizon: '#123a4a', glow: '#8affd8' },
     decor: 'glacier',
     par: 13.1,
+    // v4: mid-race weather shift — snow thickens into fog on lap 2.
+    shift: { to: 'fog', lap: 2, label: 'SNOW THICKENS — FOG!' },
     desc: 'Aurora overhead, black ice under the tyres. The Pass is the fastest circuit — and the least forgiving.',
   },
 ];

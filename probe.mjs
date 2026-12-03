@@ -6,7 +6,7 @@ import { join, extname } from 'node:path';
 
 const require = createRequire('/home/hatch/workspace/tools/game-engine/');
 const { chromium } = require('playwright');
-const GAME_DIR = '/home/hatch/workspace/garapan/makefun/repos/neon-apex-drift-v3/game';
+const GAME_DIR = '/home/hatch/workspace/garapan/makefun/repos/neon-apex-drift-v4/game';
 const MIME = { '.html': 'text/html', '.js': 'text/javascript' };
 const server = createServer((req, res) => {
   const path = join(GAME_DIR, req.url.split('?')[0] === '/' ? 'index.html' : req.url.split('?')[0]);

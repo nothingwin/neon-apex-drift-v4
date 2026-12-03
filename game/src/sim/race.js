@@ -1,4 +1,4 @@
-// NEON APEX DRIFT v3 — sim/race.js
+// NEON APEX DRIFT v4 — sim/race.js
 // The race orchestrator: builds the grid, runs the countdown, steps every
 // car through physics, resolves collisions and drafts, hands out pickups,
 // counts laps, tracks positions and overtakes, fires callouts and feeds the
@@ -18,6 +18,7 @@ import { placeGrid } from './grid.js';
 import { createPickups, updatePickups } from './pickups.js';
 import { createRival } from './rivals.js';
 import { createWeatherState } from './weather.js';
+import { difficultyById } from '../content/difficulty.js';
 import { award, tickCombo, driftTick, raiseCombo, raceBonuses } from './scoring.js';
 import { liveCheck } from './feats.js';
 import { spawnParticles, addSkid } from '../fx.js';
@@ -48,6 +49,7 @@ function makeCar(driver, upgrades) {
 
 export function createRace(trackDef, drivers, seed, upgrades, opts = {}) {
   const circuit = buildCircuit(trackDef, seed ?? 7);
+  const difficulty = difficultyById(opts.difficulty);
   const race = {
     trackDef,
     circuit,
@@ -66,8 +68,16 @@ export function createRace(trackDef, drivers, seed, upgrades, opts = {}) {
     finishT: 0,
     champ: opts.champ || null,
     playerResult: null,
+    // v4: difficulty resolves once here; rivals and scoring read it.
+    difficulty,
+    // v4: the season rival — the driver the player is measured against.
+    rivalId: opts.rivalId || 'dante',
+    // v4: mid-race weather shift, when the circuit defines one.
+    shift: trackDef.shift ? { ...trackDef.shift, done: false } : null,
+    shifted: false,
   };
   race.player = race.cars.find((c) => !c.ai) || race.cars[0];
+  for (const car of race.cars) car.scoreMult = difficulty.score;
   race.pickups = createPickups(circuit, seed ?? 7);
   race.rivals = race.cars.map((car, i) => (car.ai ? createRival(car, race, (seed ?? 7) * 13 + i * 7 + 3) : null));
   placeGrid(race);
@@ -96,6 +106,8 @@ function buildResult(race, winMargin) {
   const bonuses = raceBonuses(p, p.position, race.laps);
   const bonusPts = bonuses.reduce((s, b) => s + b.pts, 0);
   const totalScore = p.score + bonusPts;
+  // v4: the season rival — did the player finish ahead of them?
+  const rivalCar = race.cars.find((c) => c.driver.id === race.rivalId);
   return {
     circuitId: race.trackDef.id,
     circuitName: race.trackDef.name,
@@ -117,6 +129,12 @@ function buildResult(race, winMargin) {
     winMargin,
     bonuses,
     points: POINTS_TABLE[clamp(p.position - 1, 0, 7)],
+    difficulty: race.difficulty.id,
+    champ: !!race.champ,
+    shifted: race.shifted,
+    rivalShort: rivalCar ? rivalCar.driver.short : null,
+    rivalPosition: rivalCar ? rivalCar.position : null,
+    beatRival: rivalCar ? p.position < rivalCar.position : false,
     standings: race.cars
       .map((c) => ({
         name: c.driver.name, short: c.driver.short, color: c.driver.color,
@@ -194,6 +212,14 @@ export function updateRace(race, dt, playerCtrl, fx, hooks = {}) {
         if (ev === 'lap-clean') car.score += SCORE.cleanLap;
         car.score += SCORE.lapComplete;
         race.events.push({ type: 'lap', car, clean: ev === 'lap-clean' });
+        // v4: mid-race weather shift — when the player starts the shift
+        // lap, the sky changes: new theme, new grip, callout + sting.
+        if (car === race.player && race.shift && !race.shift.done && car.lap >= race.shift.lap) {
+          race.shift.done = true;
+          race.shifted = true;
+          race.weather = createWeatherState(race.shift.to);
+          race.events.push({ type: 'weather-shift', to: race.shift.to, label: race.shift.label });
+        }
       }
       if (car.wallTouch) car.cleanLap = false;
       if (car.overtakeTimer > 0) car.overtakeTimer -= dt;

@@ -1,4 +1,4 @@
-// NEON APEX DRIFT v3 — sim/laps.js
+// NEON APEX DRIFT v4 — sim/laps.js
 // Lap and checkpoint logic. A lap only counts when the car crosses the
 // start line having passed the 25/50/75% checkpoints in order — shortcuts
 // across the infield never count. Also records lap times, best lap and the

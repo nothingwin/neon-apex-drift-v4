@@ -1,4 +1,4 @@
-// NEON APEX DRIFT v3 — boot.js
+// NEON APEX DRIFT v4 — boot.js
 // Bootstrap and game loop: builds the shared state object G, wires the
 // screens together (title → setup → race → results → garage → champion),
 // drains race events into sounds/callouts/camera kicks, runs the demo
@@ -21,9 +21,10 @@ import { CIRCUITS } from './content/circuits.js';
 import { DRIVERS, gridOrder } from './content/drivers.js';
 import { ensureAudio, setMuted } from './audio/synth.js';
 import { createEngineAudio, startEngineAudio, updateEngineAudio } from './audio/engine.js';
-import { createMusic, startMusic, setMusicMode } from './audio/music.js';
+import { createMusic, startMusic, setMusicMode, setMusicTrack } from './audio/music.js';
 import {
-  sfxCount, sfxGo, sfxOvertake, sfxPickup, sfxLap, sfxCollision, sfxWall,
+  sfxCount, sfxGo, sfxOvertake, sfxWhoosh, sfxPhotoFinish, sfxFeatFanfare,
+  sfxWeatherShift, sfxPickup, sfxLap, sfxCollision, sfxWall,
   sfxWin, sfxFeat,
 } from './audio/sfx.js';
 import { drawRaceScene } from './screens.js';
@@ -60,7 +61,7 @@ const G = {
   demoAuto: null,
   champ: null,
   setupMode: 'quick',
-  setup: { trackIdx: 0, laps: 3, picked: [] },
+  setup: { trackIdx: 0, laps: 3, picked: [], difficulty: 'pro' },
   lastResult: null,
   newFeats: [],
   featBanner: null,
@@ -97,6 +98,7 @@ function beginRace() {
   G.lastResult = null;
   G.newFeats = [];
   setMusicMode(G.music, 'race');
+  setMusicTrack(G.music, race.trackDef.id);
   startEngineAudio(G.engineAudio);
 }
 
@@ -119,7 +121,9 @@ G.startRace = function startRace() {
   } else {
     G.champ = null;
     const track = CIRCUITS[G.setup.trackIdx];
-    G.race = createRace(track, gridOrder(makeRng(seed)), seed, G.vault.upgrades, { laps: G.setup.laps });
+    G.race = createRace(track, gridOrder(makeRng(seed)), seed, G.vault.upgrades, {
+      laps: G.setup.laps, difficulty: G.setup.difficulty, rivalId: G.vault.rival,
+    });
     beginRace();
   }
 };
@@ -127,7 +131,9 @@ G.startRace = function startRace() {
 G.startChampRound = function startChampRound(seed) {
   const s = seed ?? ((Math.random() * 1e9) | 0);
   const track = G.champ.rounds[G.champ.roundIdx];
-  G.race = createRace(track, gridOrder(makeRng(s)), s, G.vault.upgrades, { laps: 3, champ: G.champ });
+  G.race = createRace(track, gridOrder(makeRng(s)), s, G.vault.upgrades, {
+    laps: 3, champ: G.champ, difficulty: G.setup.difficulty, rivalId: G.vault.rival,
+  });
   beginRace();
 };
 
@@ -163,7 +169,9 @@ G.restartRace = function restartRace() {
   const track = G.race ? G.race.trackDef : CIRCUITS[0];
   const laps = G.race ? G.race.laps : 3;
   const seed = (Math.random() * 1e9) | 0;
-  G.race = createRace(track, gridOrder(makeRng(seed)), seed, G.vault.upgrades, { laps });
+  G.race = createRace(track, gridOrder(makeRng(seed)), seed, G.vault.upgrades, {
+    laps, difficulty: G.setup.difficulty, rivalId: G.vault.rival,
+  });
   beginRace();
 };
 
@@ -201,9 +209,16 @@ function drainRaceEvents(race) {
       case 'overtake':
         if (ev.car === race.player) {
           sfxOvertake();
+          sfxWhoosh();
           addCallout(G.fx, ev.text, `+${ev.pts} PTS`, '#22e6ff');
           cameraKick(G.camera, 0.16);
         }
+        break;
+      case 'weather-shift':
+        sfxWeatherShift();
+        addCallout(G.fx, 'WEATHER SHIFT!', ev.label, '#3fa9ff');
+        addToast(G.fx, `${ev.label} — grip changed, adapt your braking`);
+        addFlash(G.fx, '#3fa9ff', 0.25);
         break;
       case 'lap':
         if (ev.car === race.player) {
@@ -230,7 +245,9 @@ function drainRaceEvents(race) {
         break;
       case 'player-finish': {
         const r = ev.result;
-        if (r.position === 1) sfxWin();
+        // v4: a win by under half a second gets the photo-finish sting.
+        if (r.position === 1 && r.winMargin != null && r.winMargin < 0.5) sfxPhotoFinish();
+        else if (r.position === 1) sfxWin();
         else sfxLap();
         addCallout(G.fx, 'FINISH!', `${ordinal(r.position).toUpperCase()} PLACE`, r.position === 1 ? '#ffd319' : '#ffffff');
         burstConfetti(G.fx, race.player.x, race.player.y - 30, 90);
@@ -282,10 +299,26 @@ function finishRace(result) {
     ...resultFeats(res),
     ...careerFeats(vault, c),
   ]);
+  // v4: the season rival follows the player — in a championship it is the
+  // AI leading the points; in a quick race it is whoever finished right
+  // ahead of the player. The next race measures the player against them.
+  if (c) {
+    const order = [...c.points].sort((a, b) => b.pts - a.pts);
+    const leader = order.find((e) => !e.isPlayer);
+    if (leader) {
+      const d = DRIVERS.find((x) => x.short === leader.short);
+      if (d) G.vault.rival = d.id;
+    }
+  } else if (result.position > 1 && result.standings[result.position - 2]) {
+    const ahead = result.standings[result.position - 2];
+    const d = DRIVERS.find((x) => x.short === ahead.short);
+    if (d) G.vault.rival = d.id;
+  }
+  saveVault(G.vault);
   G.newFeats = newly;
   if (newly.length > 0) {
     G.featBanner = { feat: newly[0], t: 0 };
-    sfxFeat();
+    sfxFeatFanfare();
   }
   G.lastResult = result;
   G.screen = 'results';
@@ -400,7 +433,7 @@ function render() {
       ? `STAGED SHOT ${G.staged} — frozen frame`
       : G.screen === 'race' && race
         ? `${race.trackDef.name} · LAP ${Math.min(race.player.lap, race.laps)}/${race.laps} · P${race.player.position}/${race.cars.length} · ${race.player.score.toLocaleString('en-US')} PTS`
-        : `NEON APEX DRIFT v3 — ${G.screen}`;
+        : `NEON APEX DRIFT v4 — ${G.screen}`;
   }
 }
 

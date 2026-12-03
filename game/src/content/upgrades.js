@@ -1,4 +1,4 @@
-// NEON APEX DRIFT v3 — content/upgrades.js
+// NEON APEX DRIFT v4 — content/upgrades.js
 // The garage: six upgrade lines, three levels each, bought between
 // championship rounds with drift points earned by drifting and winning.
 // Levels stack with the pickup effects; the physics module reads them.

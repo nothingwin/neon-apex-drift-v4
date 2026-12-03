@@ -1,10 +1,11 @@
-// NEON APEX DRIFT v3 — ui/setup.js
+// NEON APEX DRIFT v4 — ui/setup.js
 // Circuit select: six cards in a 3x2 grid, each with name, tagline,
 // weather, grip and the player's best lap. Quick race picks one; the
 // championship picks three in order (click order = race order). Laps
 // toggle 3/5, then START.
 
 import { CIRCUITS } from '../content/circuits.js';
+import { DIFFICULTY, DIFFICULTY_ORDER } from '../content/difficulty.js';
 import { weatherById } from '../content/weather.js';
 import { drawButton, drawPanel } from './buttons.js';
 import { sfxClick, sfxDenied } from '../audio/sfx.js';
@@ -15,6 +16,7 @@ export function drawSetup(ctx, G) {
   const input = G.input;
   const isChamp = G.setupMode === 'champ';
   const setup = G.setup;
+  if (!setup.difficulty) setup.difficulty = 'pro'; // older saves reset the object
 
   ctx.save();
   ctx.fillStyle = '#050814';
@@ -90,7 +92,7 @@ export function drawSetup(ctx, G) {
     }
   });
 
-  // Laps toggle + start.
+  // Laps toggle + difficulty select + start.
   const by = y0 + ch * 2 + gap + 26;
   ctx.textAlign = 'left';
   ctx.font = 'bold 15px monospace';
@@ -101,14 +103,33 @@ export function drawSetup(ctx, G) {
     sfxClick();
     setup.laps = setup.laps === 3 ? 5 : 3;
   }
+  // v4: difficulty — ROOKIE / PRO / APEX, with the score trade-off shown.
+  ctx.fillText('DIFFICULTY:', 300, by + 18);
+  let dx = 420;
+  for (const id of DIFFICULTY_ORDER) {
+    const d = DIFFICULTY[id];
+    const w = 100;
+    const btn = { x: dx, y: by, w, h: 36 };
+    const selected = setup.difficulty === id;
+    if (drawButton(ctx, input, btn, d.name, {
+      fontSize: 14, accent: selected ? '#ff7a2a' : undefined,
+    }) === 'clicked') {
+      sfxClick();
+      setup.difficulty = id;
+    }
+    dx += w + 10;
+  }
+  ctx.font = '12px monospace';
+  ctx.fillStyle = '#9fb4d8';
+  ctx.fillText(DIFFICULTY[setup.difficulty].desc, 420, by + 52);
   const canStart = isChamp ? setup.picked.length === 3 : true;
   const startLabel = isChamp ? 'START CHAMPIONSHIP' : 'START RACE';
-  const startBtn = { x: viewW / 2 - 170, y: by, w: 340, h: 44 };
+  const startBtn = { x: viewW / 2 - 170, y: by + 70, w: 340, h: 44 };
   if (drawButton(ctx, input, startBtn, startLabel, { accent: '#ffd319', disabled: !canStart }) === 'clicked') {
     sfxClick();
     G.startRace();
   }
-  const backBtn = { x: viewW - 150, y: by, w: 110, h: 36 };
+  const backBtn = { x: viewW - 150, y: by + 70, w: 110, h: 36 };
   if (drawButton(ctx, input, backBtn, 'BACK', { fontSize: 15 }) === 'clicked') {
     sfxClick();
     G.screen = 'title';

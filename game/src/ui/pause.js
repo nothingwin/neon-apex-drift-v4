@@ -1,4 +1,4 @@
-// NEON APEX DRIFT v3 — ui/pause.js
+// NEON APEX DRIFT v4 — ui/pause.js
 // Pause overlay: the race keeps rendering behind a dimmed panel with
 // resume / restart / quit, the control recap, and the current race state
 // (position, lap, time) so the pause itself stays informative.

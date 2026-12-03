@@ -1,4 +1,4 @@
-// NEON APEX DRIFT v3 — sim/pickups.js
+// NEON APEX DRIFT v4 — sim/pickups.js
 // Pickup placement and collection. Ten pickups sit on the racing line at
 // fixed lap fractions; when a car drives through one it is consumed, its
 // effect applies, and it respawns after a delay with a new type. Rivals

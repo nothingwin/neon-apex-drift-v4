@@ -1,4 +1,4 @@
-// Smoke test NEON APEX DRIFT v3: serves game/, loads the title screen and
+// Smoke test NEON APEX DRIFT v4: serves game/, loads the title screen and
 // each staged shot in headless Chromium, reports console errors and whether
 // the canvas painted (non-blank pixels).
 import { createRequire } from 'node:module';
@@ -9,7 +9,7 @@ import { join, extname } from 'node:path';
 const require = createRequire('/home/hatch/workspace/tools/game-engine/');
 const { chromium } = require('playwright');
 
-const GAME_DIR = '/home/hatch/workspace/garapan/makefun/repos/neon-apex-drift-v3/game';
+const GAME_DIR = '/home/hatch/workspace/garapan/makefun/repos/neon-apex-drift-v4/game';
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json' };
 
 const server = createServer((req, res) => {

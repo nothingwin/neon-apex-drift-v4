@@ -1,4 +1,4 @@
-// NEON APEX DRIFT v3 — camera.js
+// NEON APEX DRIFT v4 — camera.js
 // Follow camera with speed-based zoom and trauma shake. The camera chases
 // the player car, pulls back as speed rises so the road ahead stays
 // readable, and kicks on wall scrapes, collisions and boost ignition.

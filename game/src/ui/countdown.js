@@ -1,4 +1,4 @@
-// NEON APEX DRIFT v3 — ui/countdown.js
+// NEON APEX DRIFT v4 — ui/countdown.js
 // The pre-race intro card, drawn over the track while the lights count
 // down: round number (championship), circuit name, weather and grip, laps,
 // and the grid reminder — P8, fight forward. It fades out as the lights

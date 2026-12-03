@@ -1,4 +1,4 @@
-// NEON APEX DRIFT v3 — ui/results.js
+// NEON APEX DRIFT v4 — ui/results.js
 // The results screen: the full-field table (position, driver, best lap,
 // gap), the player's score breakdown (race score + bonuses), newly
 // unlocked feats, and the next step — next championship round, race
@@ -103,12 +103,26 @@ export function drawResults(ctx, G) {
 
   // New feats.
   if (G.newFeats && G.newFeats.length > 0) {
-    sy += 30;
+    sy += 24;
     ctx.textAlign = 'left';
     ctx.font = 'bold 14px monospace';
     ctx.fillStyle = '#ffd319';
     ctx.fillText('★ FEATS UNLOCKED: ' + G.newFeats.map((f) => f.name).join(' · '), tx, sy);
   }
+  // v4: rivalry + weather-shift lines — the story of this race.
+  sy += 22;
+  ctx.textAlign = 'left';
+  ctx.font = '13px monospace';
+  ctx.fillStyle = '#c8d4e8';
+  const bits = [];
+  if (result.rivalShort) {
+    bits.push(result.beatRival
+      ? `RIVAL ${result.rivalShort} BEATEN (P${result.rivalPosition})${G.vault.rivalBeats > 0 ? ` · ${G.vault.rivalBeats} RIVAL ROUND(S) WON` : ''}`
+      : `RIVAL ${result.rivalShort} AHEAD (P${result.rivalPosition})`);
+  }
+  if (result.shifted) bits.push('WEATHER SHIFTED MID-RACE');
+  if (result.difficulty && result.difficulty !== 'pro') bits.push(`${result.difficulty.toUpperCase()} DIFFICULTY`);
+  if (bits.length > 0) ctx.fillText(bits.join(' · '), tx, sy);
 
   // Buttons.
   const bw = 240;

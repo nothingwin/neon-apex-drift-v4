@@ -1,4 +1,4 @@
-// NEON APEX DRIFT v3 — render/speedfx.js
+// NEON APEX DRIFT v4 — render/speedfx.js
 // Speed you can see: streak lines that rake in from the screen edges as
 // velocity rises, a boost vignette that pulses orange at full burn, and a
 // low-speed calm. All screen-space, drawn after the world, before the HUD.

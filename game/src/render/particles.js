@@ -1,4 +1,4 @@
-// NEON APEX DRIFT v3 — render/particles.js
+// NEON APEX DRIFT v4 — render/particles.js
 // Draws every particle the fx bus holds, by kind: sparks streak along
 // their velocity, smoke grows and fades, flames flicker, confetti tumbles,
 // and weather particles (rain streaks, embers, snow, sand, fog blobs) read

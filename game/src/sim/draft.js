@@ -1,4 +1,4 @@
-// NEON APEX DRIFT v3 — sim/draft.js
+// NEON APEX DRIFT v4 — sim/draft.js
 // Slipstream drafting: a car directly behind another (within a cone ahead
 // of the leader, up to ~90px back) gains the draft flag. With the SLIP
 // pickup active the draft also adds top speed; without it the draft still

@@ -1,4 +1,4 @@
-// NEON APEX DRIFT v3 — input.js
+// NEON APEX DRIFT v4 — input.js
 // One input state for keyboard, mouse and touch. The game loop reads
 // `input.state` (held keys) and `input.pressed` (edge-triggered, cleared
 // once per frame by the loop). Menu buttons write into the same state via

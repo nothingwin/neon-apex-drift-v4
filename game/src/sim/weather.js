@@ -1,4 +1,4 @@
-// NEON APEX DRIFT v3 — sim/weather.js
+// NEON APEX DRIFT v4 — sim/weather.js
 // Ambient weather particles: rain streaks, drifting embers, fog banks,
 // sand and snow, all spawned around the camera view so the effect follows
 // the race. Rain and sand also streak sideways with the wind; embers rise.

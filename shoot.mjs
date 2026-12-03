@@ -1,4 +1,4 @@
-// Render the 4 staged screenshots for NEON APEX DRIFT v3 (make.fun racing).
+// Render the 4 staged screenshots for NEON APEX DRIFT v4 (make.fun racing).
 // Serves game/ locally, opens ?shot=1..4 in headless Chromium (Playwright),
 // captures the canvas at exactly 1024x640 as PNG, then quantizes with PIL
 // (adaptive palette) until each file is <= 262144 bytes.
@@ -11,8 +11,8 @@ import { execFileSync } from 'node:child_process';
 const require = createRequire('/home/hatch/workspace/tools/game-engine/');
 const { chromium } = require('playwright');
 
-const GAME_DIR = '/home/hatch/workspace/garapan/makefun/repos/neon-apex-drift-v3/game';
-const OUT_DIR = '/home/hatch/workspace/garapan/makefun/repos/neon-apex-drift-v3/screenshots';
+const GAME_DIR = '/home/hatch/workspace/garapan/makefun/repos/neon-apex-drift-v4/game';
+const OUT_DIR = '/home/hatch/workspace/garapan/makefun/repos/neon-apex-drift-v4/screenshots';
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json' };
 
 const server = createServer((req, res) => {

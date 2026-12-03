@@ -1,4 +1,4 @@
-// NEON APEX DRIFT v3 — ui/garage.js
+// NEON APEX DRIFT v4 — ui/garage.js
 // The garage between championship rounds: spend the drift points earned
 // by drifting and winning on six upgrade lines, three levels each. The
 // vault's drift bank is the currency; buying writes straight into the

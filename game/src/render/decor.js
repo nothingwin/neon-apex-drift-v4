@@ -1,4 +1,4 @@
-// NEON APEX DRIFT v3 — render/decor.js
+// NEON APEX DRIFT v4 — render/decor.js
 // Trackside dressing, seeded per circuit so it never changes between
 // loads: harbour cranes and containers, volcano rocks and lava cracks,
 // dock cranes, dune palms and cacti, glacier pines and ice shards, plus

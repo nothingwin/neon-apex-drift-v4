@@ -1,4 +1,4 @@
-// NEON APEX DRIFT v3 — render/finishline.js
+// NEON APEX DRIFT v4 — render/finishline.js
 // The start gantry: two posts and a beam over the finish line carrying
 // the circuit name, plus the chevron boards that mark the final corner.
 // Drawn in world space so the gantry is part of the track, not the HUD.

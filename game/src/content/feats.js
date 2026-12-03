@@ -1,4 +1,4 @@
-// NEON APEX DRIFT v3 — content/feats.js
+// NEON APEX DRIFT v4 — content/feats.js
 // Sixteen feats (achievements). Each has an id, a name, a description and a
 // `when` tag the race module uses to decide when to test it: 'race' runs
 // live during a race, 'result' runs once at the finish, 'career' runs on
@@ -21,6 +21,11 @@ export const FEATS = [
   { id: 'combo-8', name: 'COMBO x8', desc: 'Reach a x8 score combo.', when: 'race' },
   { id: 'photo-finish', name: 'PHOTO FINISH', desc: 'Win by less than 0.5 seconds.', when: 'result' },
   { id: 'podium-streak', name: 'PODIUM STREAK', desc: 'Finish on the podium 5 times in your career.', when: 'career' },
+  // --- v4 feats ------------------------------------------------------------
+  { id: 'storm-rider', name: 'STORM RIDER', desc: 'Win a race after the weather shifts mid-race.', when: 'result' },
+  { id: 'rival-down', name: 'RIVAL DOWN', desc: 'Finish ahead of your season rival in a championship round.', when: 'result' },
+  { id: 'maxed-out', name: 'MAXED OUT', desc: 'Max any garage upgrade line to level 3.', when: 'career' },
+  { id: 'grand-tour', name: 'GRAND TOUR', desc: 'Win on all 6 circuits in your career.', when: 'career' },
 ];
 
 export function featById(id) {

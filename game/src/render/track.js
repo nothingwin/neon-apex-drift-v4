@@ -1,4 +1,4 @@
-// NEON APEX DRIFT v3 — render/track.js
+// NEON APEX DRIFT v4 — render/track.js
 // The asphalt itself: a wide dark stroke for the runoff, the road surface,
 // twin neon edge lines, a dashed centre line, red-white curbs where the
 // road bends hard, and the checkered start line. The outline path is built

@@ -1,4 +1,4 @@
-// NEON APEX DRIFT v3 — sim/feats.js
+// NEON APEX DRIFT v4 — sim/feats.js
 // Feat checks. `liveCheck` runs every frame during a race for the feats
 // that can unlock mid-race (drift king, speed demon, nitro junkie,
 // overtake artist, perfect start, combo x8) and toasts them the moment they
@@ -39,6 +39,9 @@ export function resultFeats(result) {
   test('rain-master', result.position === 1 && result.circuitId === 'harbor-serpent');
   test('golden-lap', result.bestLap != null && result.par != null && result.bestLap < result.par);
   test('photo-finish', result.position === 1 && result.winMargin != null && result.winMargin < 0.5);
+  // v4: win after the weather shifted mid-race; beat the season rival.
+  test('storm-rider', result.position === 1 && result.shifted === true);
+  test('rival-down', result.champ === true && result.beatRival === true);
   return out;
 }
 
@@ -49,6 +52,9 @@ export function careerFeats(vault, champ) {
   test('triple-crown', champ && champ.roundWins >= 3 && champ.roundsPlayed >= 3 && champ.champion);
   test('champion', champ && champ.champion);
   test('podium-streak', vault.podiums >= 5);
+  // v4: a maxed garage line; a win on every circuit in the career.
+  test('maxed-out', vault.upgrades && Object.values(vault.upgrades).some((l) => l >= 3));
+  test('grand-tour', vault.circuitWins && Object.keys(vault.circuitWins).length >= 6);
   return out;
 }
 

@@ -1,4 +1,4 @@
-// NEON APEX DRIFT v3 — content/pickups.js
+// NEON APEX DRIFT v4 — content/pickups.js
 // Ten pickups that spawn on the racing line. Each has a colour, a glyph,
 // a duration and an effect the physics and race modules apply. Rivals can
 // grab them too — a pickup is a race for the racing line, not a free gift.

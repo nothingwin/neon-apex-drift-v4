@@ -1,4 +1,4 @@
-// NEON APEX DRIFT v3 — sim/physics.js
+// NEON APEX DRIFT v4 — sim/physics.js
 // One car, one step: arcade physics in world space. Throttle and braking,
 // steering that slides into a drift at speed, boost, cornering grip that
 // punishes entering a hairpin flat-out, soft walls, off-track drag, and the
@@ -32,7 +32,8 @@ export function stepCar(race, car, dt, ctrl, isPlayer) {
   if (fx.slip > 0 && car.inDraft) top *= 1.15;
 
   const gripBase =
-    car.driver.grip * def.grip * (1 + upgradeBonus(car.upgrades, 'grip'));
+    car.driver.grip * def.grip * (1 + upgradeBonus(car.upgrades, 'grip'))
+    * (race.weather && race.weather.theme ? (race.weather.theme.grip ?? 1) : 1);
   let grip = gripBase * (car.offTrack ? PHYS.offTrackGrip : 1);
   if (fx.grip > 0) grip *= 1.25;
   if (fx.aero > 0) grip *= 1.18;

@@ -1,4 +1,4 @@
-// NEON APEX DRIFT v3 — audio/sfx.js
+// NEON APEX DRIFT v4 — audio/sfx.js
 // One-shot sound effects, all synthesized: countdown beeps, the GO fanfare,
 // overtake chirp, pickup chime, wall thud, collision crunch, lap bell, win
 // arpeggio, feat toast sparkle and UI clicks. Each is a tiny recipe over
@@ -19,6 +19,32 @@ export function sfxGo() {
 
 export function sfxOvertake() {
   blip({ type: 'sine', from: 520, to: 1040, dur: 0.16, gain: 0.2 });
+}
+
+// v4: overtake whoosh — a band of filtered noise sweeping up past the car.
+export function sfxWhoosh() {
+  noiseBurst({ dur: 0.18, gain: 0.16, freq: 900, q: 1.2, type: 'bandpass' });
+  noiseBurst({ dur: 0.22, gain: 0.14, freq: 3200, q: 1.2, type: 'bandpass', when: 0.1 });
+}
+
+// v4: photo-finish sting — a fast rising arp with a noise crash on top.
+export function sfxPhotoFinish() {
+  const notes = [523, 659, 784, 1046, 1318, 1568];
+  notes.forEach((f, i) => blip({ type: 'triangle', from: f, dur: 0.16, gain: 0.2, when: i * 0.06 }));
+  noiseBurst({ dur: 0.3, gain: 0.12, freq: 5000, q: 0.8, type: 'highpass', when: 0.3 });
+}
+
+// v4: feat fanfare — a longer major climb for results-screen unlocks.
+export function sfxFeatFanfare() {
+  const notes = [523, 659, 784, 1046, 784, 1046, 1318];
+  notes.forEach((f, i) => blip({ type: 'triangle', from: f, dur: 0.28, gain: 0.2, when: i * 0.09 }));
+}
+
+// v4: weather-shift rumble — low sine drop under a swell of wind noise.
+export function sfxWeatherShift() {
+  blip({ type: 'sine', from: 90, to: 38, dur: 0.9, gain: 0.3 });
+  noiseBurst({ dur: 0.8, gain: 0.1, freq: 500, q: 0.7, type: 'lowpass' });
+  noiseBurst({ dur: 0.6, gain: 0.08, freq: 2400, q: 0.7, type: 'highpass', when: 0.35 });
 }
 
 export function sfxPickup() {

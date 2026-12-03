@@ -1,4 +1,4 @@
-// NEON APEX DRIFT v3 — config.js
+// NEON APEX DRIFT v4 — config.js
 // Every tunable number for the game lives here: canvas, physics, boost,
 // drift, scoring, championship points and the screen list. Nothing else in
 // the codebase hardcodes a tuning value; change it here and the whole game
@@ -91,7 +91,7 @@ export const CAMERA = {
 };
 
 export const HUD = {
-  topBarH: 46,
+  topBarH: 56,
   minimapW: 168,
   minimapH: 104,
 };

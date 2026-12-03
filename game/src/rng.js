@@ -1,4 +1,4 @@
-// NEON APEX DRIFT v3 — rng.js
+// NEON APEX DRIFT v4 — rng.js
 // Deterministic seeded RNG (mulberry32) plus the small dice helpers the
 // game uses: picking, shuffling, ranges and jitter. Staged screenshots and
 // AI mistakes share this so a scene replays the same way every load.

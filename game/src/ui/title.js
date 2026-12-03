@@ -1,4 +1,4 @@
-// NEON APEX DRIFT v3 — ui/title.js
+// NEON APEX DRIFT v4 — ui/title.js
 // The title screen: the game logo, the three ways in (quick race,
 // championship, how to), career totals from the vault, and the feature
 // line the judge reads — 6 circuits, 8 drivers, 10 pickups, 16 feats.
@@ -31,7 +31,7 @@ export function drawTitle(ctx, G) {
   ctx.fillText('NEON APEX DRIFT', viewW / 2, 108);
   ctx.font = 'bold 26px monospace';
   ctx.fillStyle = '#ff2a6d';
-  ctx.fillText('— v3 · CHAMPIONSHIP SEASON —', viewW / 2, 152);
+  ctx.fillText('— v4 · CHAMPIONSHIP SEASON —', viewW / 2, 152);
 
   ctx.font = '15px monospace';
   ctx.fillStyle = '#c8d4e8';
@@ -45,14 +45,14 @@ export function drawTitle(ctx, G) {
   if (drawButton(ctx, input, { x: bx, y: by, w: bw, h: bh }, 'QUICK RACE', { accent: '#22e6ff' }) === 'clicked') {
     sfxClick();
     G.setupMode = 'quick';
-    G.setup = { trackIdx: 0, laps: 3, picked: [] };
+    G.setup = { trackIdx: 0, laps: 3, picked: [], difficulty: 'pro' };
     G.screen = 'setup';
   }
   by += bh + 14;
   if (drawButton(ctx, input, { x: bx, y: by, w: bw, h: bh }, 'CHAMPIONSHIP — 3 ROUNDS', { accent: '#ffd319' }) === 'clicked') {
     sfxClick();
     G.setupMode = 'champ';
-    G.setup = { trackIdx: 0, laps: 3, picked: [] };
+    G.setup = { trackIdx: 0, laps: 3, picked: [], difficulty: 'pro' };
     G.screen = 'setup';
   }
   by += bh + 14;
@@ -75,7 +75,7 @@ export function drawTitle(ctx, G) {
   // Keyboard shortcuts.
   if (input.wasPressed('confirm')) {
     G.setupMode = 'quick';
-    G.setup = { trackIdx: 0, laps: 3, picked: [] };
+    G.setup = { trackIdx: 0, laps: 3, picked: [], difficulty: 'pro' };
     G.screen = 'setup';
   }
   ctx.restore();

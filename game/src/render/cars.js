@@ -1,4 +1,4 @@
-// NEON APEX DRIFT v3 — render/cars.js
+// NEON APEX DRIFT v4 — render/cars.js
 // Top-down cars, told apart by silhouette: body shape, spoiler type
 // (wing / ducktail / none), stripe style (centre / twin / slash) and
 // livery colour. The player gets a white outline and a name tag; rivals

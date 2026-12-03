@@ -1,4 +1,4 @@
-// NEON APEX DRIFT v3 — sim/scoring.js
+// NEON APEX DRIFT v4 — sim/scoring.js
 // Score, combo and drift banking. Every scoring event flows through
 // `award()`: the base points are multiplied by the car's live combo
 // (x1..x8) and doubled again while OVERDRIVE is active, then the combo
@@ -10,7 +10,7 @@ import { clamp } from '../util.js';
 
 export function award(car, base, label) {
   const mult = car.fx.overdrive > 0 ? car.combo * 2 : car.combo;
-  const pts = Math.round(base * mult);
+  const pts = Math.round(base * mult * (car.scoreMult || 1));
   car.score += pts;
   car.comboTimer = COMBO_WINDOW;
   if (label) car.lastScoreLabel = label;
@@ -31,7 +31,7 @@ export function raiseCombo(car) {
 
 export function driftTick(car, dt) {
   if (!car.drifting) return 0;
-  const pts = Math.round(DRIFT_SCORE_RATE * dt * car.combo * (car.fx.overdrive > 0 ? 2 : 1));
+  const pts = Math.round(DRIFT_SCORE_RATE * dt * car.combo * (car.fx.overdrive > 0 ? 2 : 1) * (car.scoreMult || 1));
   car.score += pts;
   car.driftScore += pts;
   car.comboTimer = COMBO_WINDOW;

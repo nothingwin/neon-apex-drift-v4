@@ -1,4 +1,4 @@
-// NEON APEX DRIFT v3 — render/standings.js
+// NEON APEX DRIFT v4 — render/standings.js
 // The live standings tower down the left edge: P1..P8 with driver colour
 // chips, short names and the gap to the car ahead. The player's row is
 // highlighted and the tower re-sorts every frame, so a pass visibly
@@ -11,7 +11,7 @@ export function drawStandings(ctx, race, viewH) {
   const w = 148;
   const rowH = 24;
   const x0 = 12;
-  const y0 = 56;
+  const y0 = 66;
   ctx.save();
   ctx.fillStyle = 'rgba(4, 6, 16, 0.72)';
   ctx.fillRect(x0 - 4, y0 - 4, w + 8, order.length * rowH + 8);

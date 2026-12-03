@@ -1,4 +1,4 @@
-// NEON APEX DRIFT v3 — sim/collisions.js
+// NEON APEX DRIFT v4 — sim/collisions.js
 // Car-to-car contact: overlapping collision circles push apart and trade
 // speed. A shielded car keeps its speed; an unshielded one loses some.
 // The function also reports the impacts so the race module can play the

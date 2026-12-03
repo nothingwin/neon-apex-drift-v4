@@ -1,4 +1,4 @@
-// NEON APEX DRIFT v3 — ui/buttons.js
+// NEON APEX DRIFT v4 — ui/buttons.js
 // The one button every screen shares: a bordered rectangle with a label,
 // a hover brighten, a disabled grey-out and a click edge. Returns
 // 'clicked' when the mouse pressed inside it this frame, 'hover' when the

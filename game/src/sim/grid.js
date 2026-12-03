@@ -1,4 +1,4 @@
-// NEON APEX DRIFT v3 — sim/grid.js
+// NEON APEX DRIFT v4 — sim/grid.js
 // Starting grid: cars line up two-by-two behind the start line, the
 // player last (P8) — the fight forward is the whole game. Grid slots are
 // staggered so nobody starts inside another car.

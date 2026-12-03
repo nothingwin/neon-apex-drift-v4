@@ -1,4 +1,4 @@
-// NEON APEX DRIFT v3 — audio/synth.js
+// NEON APEX DRIFT v4 — audio/synth.js
 // The synth core: one lazily created AudioContext, a master gain, a mute
 // flag, and the tiny helpers every other audio module uses — oscillator
 // voices, filtered noise, and short envelopes. No audio files anywhere:

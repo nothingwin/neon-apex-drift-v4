@@ -1,4 +1,4 @@
-// NEON APEX DRIFT v3 — ui/toasts.js
+// NEON APEX DRIFT v4 — ui/toasts.js
 // The feat banner: a gold ribbon that slides down from the top of the
 // screen when a feat unlocks ("★ FEAT UNLOCKED — DRIFT KING") and holds
 // for three seconds. Boot sets G.featBanner = { feat, t }; this module

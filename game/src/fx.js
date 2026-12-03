@@ -1,4 +1,4 @@
-// NEON APEX DRIFT v3 — fx.js
+// NEON APEX DRIFT v4 — fx.js
 // The effects bus: particles (sparks, smoke, confetti, embers, rain),
 // skid marks painted onto the asphalt, floating callouts ("OVERTAKE!",
 // "DRIFT x4") and toast lines. Everything here is visual only — the race

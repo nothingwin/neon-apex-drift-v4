@@ -1,4 +1,4 @@
-// NEON APEX DRIFT v3 — ui/champion.js
+// NEON APEX DRIFT v4 — ui/champion.js
 // The championship finale: the trophy, the final standings with points
 // and round wins, the champion's name in lights, and confetti falling
 // behind it all. The vault records the championship win here.
@@ -83,7 +83,7 @@ export function drawChampion(ctx, G) {
   if (drawButton(ctx, input, { x: viewW / 2 - bw - 12, y: btnY, w: bw, h: bh }, 'NEW CHAMPIONSHIP', { accent: '#ffd319' }) === 'clicked') {
     sfxClick();
     G.setupMode = 'champ';
-    G.setup = { trackIdx: 0, laps: 3, picked: [] };
+    G.setup = { trackIdx: 0, laps: 3, picked: [], difficulty: 'pro' };
     G.screen = 'setup';
   }
   if (drawButton(ctx, input, { x: viewW / 2 + 12, y: btnY, w: bw, h: bh }, 'BACK TO TITLE', { accent: '#22e6ff' }) === 'clicked') {

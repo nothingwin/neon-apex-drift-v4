@@ -1,4 +1,4 @@
-// NEON APEX DRIFT v3 — util.js
+// NEON APEX DRIFT v4 — util.js
 // Small pure math helpers shared by every module: clamping, angles,
 // interpolation, formatting race times and ordinals.
 

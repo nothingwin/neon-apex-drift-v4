@@ -1,4 +1,4 @@
-// NEON APEX DRIFT v3 — sim/circuit.js
+// NEON APEX DRIFT v4 — sim/circuit.js
 // The track as a closed Catmull-Rom spline. Samples the loop into evenly
 // spaced points with tangents, normals and cumulative distance, then answers
 // the three questions the rest of the game asks constantly: where is (s, d)

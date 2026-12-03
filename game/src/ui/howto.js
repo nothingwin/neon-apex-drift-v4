@@ -1,4 +1,4 @@
-// NEON APEX DRIFT v3 — ui/howto.js
+// NEON APEX DRIFT v4 — ui/howto.js
 // How to play: controls, the rules that matter (drift fills boost, the
 // racing line is the pickup line, checkpoints stop shortcuts), the pickup
 // list and the championship format. One screen, everything a new driver

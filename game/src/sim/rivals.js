@@ -1,4 +1,4 @@
-// NEON APEX DRIFT v3 — sim/rivals.js
+// NEON APEX DRIFT v4 — sim/rivals.js
 // AI drivers. Each rival steers toward a lookahead point on its own
 // racing line, brakes for corners by reading the bend ahead, and rubber-
 // bands gently to keep the field close. Personalities change the recipe:
@@ -64,7 +64,7 @@ export function createRival(car, race, rngSeed) {
 
     // Mistakes: a wobble window where steering is biased wrong.
     rival.mistakeTimer -= dt;
-    if (rival.mistakeTimer <= 0 && rng() < st.mistake * dt * 60) {
+    if (rival.mistakeTimer <= 0 && rng() < st.mistake * (race.difficulty?.aiMistake ?? 1) * dt * 60) {
       rival.mistakeTimer = 0.5 + rng() * 0.9;
       rival.mistakeSteer = (rng() < 0.5 ? -1 : 1) * (0.5 + rng() * 0.5);
     }
@@ -98,7 +98,9 @@ export function createRival(car, race, rngSeed) {
     const rubber = race.player
       ? clamp((race.player.progress - c.progress) / 4000, -1, 1) * RUBBER_BAND_MAX
       : 0;
-    const myTop = c.driver.top * (1 + st.top + rubber) * race.trackDef.grip;
+    // v4: difficulty scales the AI's top speed and mistake rate.
+    const diffCfg = race.difficulty || { aiTop: 1, aiMistake: 1 };
+    const myTop = c.driver.top * (1 + st.top + rubber) * race.trackDef.grip * diffCfg.aiTop;
     const targetSpeed = Math.min(myTop, cornerTop);
     if (c.speed > targetSpeed + 12) {
       ctrl.up = false;

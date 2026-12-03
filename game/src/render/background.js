@@ -1,4 +1,4 @@
-// NEON APEX DRIFT v3 — render/background.js
+// NEON APEX DRIFT v4 — render/background.js
 // Screen-space sky: a vertical gradient from the circuit's palette, a
 // horizon glow, seeded stars, and a distant city silhouette that sits
 // behind the track. Drawn before the camera transform, so it never moves

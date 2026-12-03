@@ -1,4 +1,4 @@
-// NEON APEX DRIFT v3 — render/minimap.js
+// NEON APEX DRIFT v4 — render/minimap.js
 // The whole circuit, shrunk into the top-right corner under the HUD bar:
 // track outline, start line tick, pickup dots, and every car as a dot
 // (the player ringed in white). The judge reads the track shape from
